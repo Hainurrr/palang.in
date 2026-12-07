@@ -1,8 +1,16 @@
 -r requirements.txt
 
-# Fase 4 full pipeline dependencies (Radar, Playwright Sandbox, Visual Embedding, Optional Neo4j)
-certstream>=1.12
-playwright>=1.45
+# Fase 4 full pipeline dependencies (Python 3.14 compatible; keeps Fase 1-3 pins intact)
+# Catatan: OpenVINO memakai standalone Intel OpenVINO Toolkit (JANGAN jalankan `pip install openvino`)
+websocket-client>=1.9.0     # Primary CertStream WebSocket transport on Python 3.14
+websockets>=13.0
+playwright>=1.45            # Jalankan `playwright install chromium` jika browser belum tersedia
 pillow>=10.0
+beautifulsoup4>=4.12
 torchvision>=0.19
-neo4j>=5.20
+
+# Optional extras (auto-detected if installed; PALANG.IN provides native Python 3.14 fallbacks):
+# certstream>=1.12          # Legacy wrapper; fallback otomatis ke websocket-client di Python 3.14
+# mmh3>=4.1                 # Digantikan pure-Python signed 32-bit MurmurHash3 (favicon_mmh3)
+# neo4j>=5.20               # Opsional untuk ekspor graf eksternal Neo4j
+

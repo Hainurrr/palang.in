@@ -1,0 +1,30 @@
+{
+  "generated_at_utc": "2026-12-07T11:53:24+00:00",
+  "architecture": "LightweightVisualEmbedder",
+  "image_size": 128,
+  "embedding_dim": 128,
+  "seed": 42,
+  "device": "CPU",
+  "artifacts": {
+    "onnx": {
+      "path": "models/onnx/visual_embedder.onnx",
+      "size_kb": 112.28
+    },
+    "fp32": {
+      "xml_path": "models/openvino/visual/fp32/visual_embedder.xml",
+      "bin_path": "models/openvino/visual/fp32/visual_embedder.bin",
+      "total_size_kb": 111.99,
+      "max_abs_diff": 1e-06,
+      "mean_abs_diff": 0.0,
+      "min_cosine_parity": 1.0
+    },
+    "fp16": {
+      "xml_path": "models/openvino/visual/fp16/visual_embedder.xml",
+      "bin_path": "models/openvino/visual/fp16/visual_embedder.bin",
+      "total_size_kb": 75.25,
+      "max_abs_diff": 0.000102,
+      "mean_abs_diff": 2.1e-05,
+      "min_cosine_parity": 1.0
+    }
+  }
+}

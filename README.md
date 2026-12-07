@@ -1,48 +1,166 @@
 # P A L [A] N G . [I] N
 > **"Dipalang di Ujung Jaringan, Lumpuh di Pusat Bandar."**
 
-**PALANG.IN** adalah sistem pertahanan siber *end-to-end*, intelijen ancaman, dan disrupsi ekosistem judi *online* (*judol*) berbasis **Local AI-DNS Firewall** (Port 53 + Intel OpenVINO), **Graph-Denoising Chokepoint Mapper**, serta **Autonomous Takedown Agent** berkendali *human-in-the-loop*.
+**PALANG.IN** adalah platform pertahanan siber *end-to-end*, intelijen infrastruktur, dan disrupsi ekosistem judi *online* (*judol*) yang memadukan:
+1. **Local AI-DNS Firewall** (Port 53 + Character-level 1D-CNN **Intel OpenVINO INT8** di CPU lokal),
+2. **Graph-Denoising Chokepoint Mapper** (penghapusan *poisoned pivots* & pemeringkatan Top 100 *tracker_id*, *livechat_id*, IP origin non-Cloudflare, dan klaster `*.pages.dev`),
+3. **Autonomous Takedown Agent** berbasis kendali ketat *human-in-the-loop* (HITL), serta
+4. **CertStream SSL Radar, Playwright Sandbox Terisolasi, dan Visual Embedding OpenVINO** untuk menembus halaman HTML polimorfik (95,6% `html_sha256` unik) dan domain *stealth* (6,1%).
+
+---
+
+## Arsitektur & Status Implementasi (100% Lengkap — Fase 1 s.d. Fase 4)
+
+- **Fase 1 (Selesai):** Kurasi dataset negatif (`tranco_top100k.csv`, `legitimate_pages_dev.csv`), *anti-leakage split*, pelatihan Character-level 1D-CNN, konversi ONNX & Intel OpenVINO IR (`FP32` / `FP16` / `INT8`), dan benchmark CPU (`openvino_int8`: latensi `0.2288 ms` / speedup `4.34x`, *sync throughput* `28,885.0 dom/s` / `6.23x`, *async throughput* `33,363.8 dom/s`, ukuran `325.9 KB` atau `71.3%` lebih kecil dari PyTorch).
+- **Fase 2 (Selesai):** Local AI-DNS Firewall (`dnslib` + SQLite WAL `data/db/palang_in.db` + *response TTL cache* + cache LRU + guard *suffix* terlindungi `>= 0.97` untuk `*.go.id` / `*.ac.id` / `*.mil.id` / `*.sch.id`) dan Admin Dashboard (`streamlit` + `plotly`).
+- **Fase 3 (Selesai):** Graph-Denoising Chokepoint Mapper (`networkx`), penyaringan *poisoned pivots* (`ln.run`, `#`, `your-verification-code`, `gambleaware.org` — mereduksi *Largest Connected Component* `46,414 -> 10,763` / `-76.81%`, menaikkan klaster bersih menjadi `59,270`), ranking Top 100 Chokepoints (Top 100 `tracker_id` mencakup `55.71%` domain terlacak), dan Autonomous Takedown Agent (*human-in-the-loop* ketat + audit log).
+- **Fase 4 (Selesai — 100%):** Radar sertifikat SSL `CertStream` (*live WebSocket* via `websocket-client` + mode *offline replay*), `Playwright` Sandbox terisolasi (`timeout 15s`, `max 10 redirect`, SSRF guard, ekstraksi rantai AMP/CTA, `html_sha256`, `favicon_mmh3`, sinyal *stealth*), model **Visual Embedding Intel OpenVINO IR (`FP16`/`FP32`)** untuk deteksi klaster polimorfik berbasis *cosine similarity*, integrasi tab **`"📡 Radar, Sandbox & Visual AI"`** ke Dashboard (7 tab total), serta suite `pytest` + `AppTest` lengkap.
+
+---
 
 ## Struktur Proyek
-- `config/settings.yaml` — Konfigurasi terpusat data, model CharCNN, OpenVINO IR, dan parameter sistem.
-- `src/data_prep/` — Pengumpulan dataset negatif otomatis (`fetch_negatives.py`) dan pembangunan split bebas kebocoran (`build_dataset.py`).
-- `src/ai_models/` — Arsitektur Character-level 1D-CNN (`char_cnn.py`), pelatihan (`train_zero_day.py`), ekspor ONNX & Intel OpenVINO IR FP32/FP16/INT8 (`export_openvino.py`), serta benchmark CPU (`benchmark_openvino.py`).
-- `src/dns_firewall/`, `src/graph_intel/`, `src/radar_sandbox/`, `src/takedown_agent/`, `src/dashboard/` — Modul lanjutan Fase 2–4.
-- `tests/` — Suite pengujian otomatis `pytest`.
 
-## Instalasi Cepat (Fase 1)
-```bash
+```text
+palang-in/
+├── config/settings.yaml                   # Konfigurasi terpusat seluruh Fase 1–4
+├── requirements.txt                       # Dependensi inti Fase 1–3
+├── requirements-full.txt                  # Dependensi lengkap Fase 1–4 (kompatibel Python 3.14)
+├── .env.example                           # Template environment variables (SMTP/Webhook/Sandbox/DNS)
+├── scripts/                               # Skrip run_dns.{bat,sh} & run_dashboard.{bat,sh}
+├── src/
+│   ├── data_prep/                         # fetch_negatives.py, build_dataset.py
+│   ├── ai_models/                         # openvino_env.py, char_cnn.py, train_zero_day.py,
+│   │                                      # export_openvino.py, benchmark_openvino.py, visual_embedding.py
+│   ├── dns_firewall/                      # db.py, classifier_client.py, dns_server.py
+│   ├── graph_intel/                       # graph_denoiser.py, chokepoint_mapper.py
+│   ├── takedown_agent/                    # evidence_builder.py, draft_emailer.py
+│   ├── radar_sandbox/                     # certstream_listener.py, playwright_sandbox.py
+│   └── dashboard/                         # app.py (7 tab Streamlit + Plotly)
+└── tests/                                 # Suite pytest lengkap + headless Streamlit AppTest
+```
+
+---
+
+## Panduan Instalasi & Kompatibilitas Python 3.14
+
+### 1. Buat Virtual Environment & Instal Dependensi
+```powershell
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# Linux / macOS:
+# source .venv/bin/activate
+
+# Fase 1–3 (inti)
 pip install -r requirements.txt
-cp .env.example .env
+
+# Atau instal lengkap Fase 1–4:
+pip install -r requirements-full.txt
+Copy-Item .env.example .env
 ```
 
-*(Catatan: Jika memakai Intel OpenVINO Toolkit standalone di Windows, jalankan `setupvars.ps1` sebelum menjalankan skrip OpenVINO atau set `INTEL_OPENVINO_DIR`.)*
+### 2. Catatan Penting Kompatibilitas Environment
+- **Python 3.14:**
+  - Paket `websocket-client` (`>=1.9.0`) dipakai sebagai transport WebSocket utama *CertStream* agar aman di Python 3.14 tanpa bergantung pada pembungkus lama `certstream` / `termcolor`.
+  - Perhitungan `favicon_mmh3` (konvensi Shodan signed 32-bit MurmurHash3 atas *base64* RFC-2045) tersedia murni dalam Python (`murmurhash3_x86_32`), dan otomatis memakai `mmh3` bila terinstal.
+  - Untuk mengaktifkan browser *headless* Chromium pada `Playwright`, jalankan `playwright install chromium` (atau arahkan `PLAYWRIGHT_BROWSERS_PATH` ke direktori `ms-playwright`).
+- **Intel OpenVINO Toolkit Standalone (Windows/Linux):**
+  - Jika sistem sudah memakai instalasi Intel OpenVINO Toolkit standalone (misalnya `2026.4.0`), **jangan menimpa dengan `pip install openvino`**. Modul [src/ai_models/openvino_env.py](file:///d:/palang-in/src/ai_models/openvino_env.py) otomatis mengonfigurasi `INTEL_OPENVINO_DIR`, `OPENVINO_LIB_PATHS`, DLL search path, serta menonaktifkan telemetri (`OPENVINO_TELEMETRY_ENABLE=0`).
 
-## Menjalankan Pipeline Fase 1
+---
+
+## Menjalankan Pipeline Lengkap (Fase 1–4)
+
+### Fase 1 — Dataset Negatif, CharCNN 1D, OpenVINO IR & Benchmark
 ```bash
-# 1. Siapkan Tranco Top 100k & kumpulkan/filter subdomain pages.dev sah
 python -m src.data_prep.fetch_negatives
-
-# 2. Gabungkan dengan data/raw/domains.csv tanpa data leakage
 python -m src.data_prep.build_dataset
-
-# 3. Latih Character-level 1D-CNN (evaluasi overall + subset pages.dev)
 python -m src.ai_models.train_zero_day
-
-# 4. Konversi ke ONNX & Intel OpenVINO IR (FP32 / FP16 / INT8)
 python -m src.ai_models.export_openvino
-
-# 5. Jalankan benchmark metrik klasifikasi & latensi/throughput CPU
 python -m src.ai_models.benchmark_openvino
-
-# 6. Jalankan seluruh unit & integration test Fase 1
-python -m pytest tests/test_data_prep.py tests/test_openvino_model.py -v
 ```
 
-## Roadmap Implementasi
-- **Fase 1 (Selesai):** Dataset negatif (`tranco_top100k.csv`, `legitimate_pages_dev.csv`), dataset split anti-leakage, Character-level 1D-CNN, konversi Intel OpenVINO IR (`FP32`/`FP16`/`INT8`), dan benchmark CPU.
-- **Fase 2:** Local AI-DNS Firewall (`dnslib` + `sqlite3`) & Admin Dashboard (`streamlit` + `plotly`).
-- **Fase 3:** Graph-Denoising Chokepoint Mapper (`networkx`) & Autonomous Takedown Agent (*human-in-the-loop*).
-- **Fase 4:** Radar `certstream`, `playwright` sandbox collector, dan Visual Embedding OpenVINO.
+### Fase 2 — Local AI-DNS Firewall & Admin Dashboard
+Konfigurasi aktif di `config/settings.yaml`: backend `openvino_int8`, threshold terkalibrasi `0.89`, threshold khusus `0.97` untuk suffix terlindungi (`*.go.id`, `*.ac.id`, `*.mil.id`, `*.sch.id`), *DNS response TTL cache* + cache LRU (`4096` entri / TTL `300s`), serta 21 *seed whitelist* (`exact only` untuk platform *shared cloud/builder* seperti `jimdofree.com`).
+
+```bash
+# Jalankan Local AI-DNS Firewall pada Port 53 (Administrator / root)
+scripts\run_dns.bat          # Windows (Run as Administrator)
+sudo bash scripts/run_dns.sh # Linux/macOS
+
+# Simulasi lokal non-root tanpa Port 53 (aman untuk pengembangan & demo)
+python -m src.dns_firewall.dns_server --port 5353
+
+# Jalankan PALANG.IN Admin Dashboard (http://localhost:8501)
+scripts\run_dashboard.bat    # atau: bash scripts/run_dashboard.sh
+```
+
+#### Panduan Mengarahkan *Primary DNS* pada Router Lokal
+1. Pastikan mesin server PALANG.IN terhubung ke LAN/Wi-Fi dengan IP statis (misalnya `192.168.1.50`) dan `run_dns.bat`/`run_dns.sh` berjalan di Port 53.
+2. Masuk ke panel admin router Wi-Fi milik sendiri (`192.168.1.1` / `192.168.0.1`) -> **LAN / DHCP Server**.
+3. Isi **Primary DNS** = `<IP_SERVER_PALANG>` dan kosongkan (atau samakan) Secondary DNS agar klien tidak memintas filter.
+4. Uji dari klien jaringan:
+   - `nslookup google.com <IP_SERVER_PALANG>` -> diteruskan normal via upstream `1.1.1.1` / `8.8.8.8`.
+   - `nslookup wtobet99.fun <IP_SERVER_PALANG>` -> dijawab `0.0.0.0` dan tercatat di tab *Live Firewall & Log* dengan pesan `"Akses Dipalang oleh PALANG.IN"`.
+
+### Fase 3 — Graph-Denoising Chokepoint Mapper & Takedown Agent
+```bash
+python -m src.graph_intel.graph_denoiser
+python -m src.graph_intel.chokepoint_mapper
+python -m src.takedown_agent.draft_emailer --generate-samples
+```
+
+### Fase 4 — CertStream Radar, Playwright Sandbox & Visual Embedding OpenVINO
+```bash
+# 1. Mode Offline Replay CertStream (aman untuk demo/CI, mengambil sampel held-out test)
+python -m src.radar_sandbox.certstream_listener --mode replay --limit 60
+# Opsional mode Live WebSocket berbatas durasi:
+# python -m src.radar_sandbox.certstream_listener --mode live --duration 15 --max-events 100
+
+# 2. Jalankan Playwright Sandbox Mode Mock (menghasilkan 8 screenshot & laporan terisolasi)
+python -m src.radar_sandbox.playwright_sandbox --mode mock
+# Opsional uji halaman spesifik (wajib eksplisit --allow-live + tunduk pada SSRF & redirect guard):
+# python -m src.radar_sandbox.playwright_sandbox --mode live --url https://example.com --allow-live
+
+# 3. Ekspor Visual Embedder ke ONNX/OpenVINO IR (FP32/FP16) & deteksi klaster polimorfik
+python -m src.ai_models.visual_embedding --export --analyze-sandbox
+```
+
+---
+
+## Ringkasan Metrik Terverifikasi
+
+| Komponen | Metrik Utama | Hasil Terukur |
+|---|---|---|
+| **Fase 1: CharCNN OpenVINO INT8** | Test Accuracy / F1 / Recall (`threshold 0.89`) | `97.81%` Acc · `97.69%` F1 · `96.20%` Recall · `0.69%` FPR |
+| **Fase 1: Subset `*.pages.dev`** | F1 / Precision / Recall / FPR (`4,547` sampel) | `99.44%` F1 · `99.93%` Prec · `98.96%` Recall · `2.22%` FPR |
+| **Fase 1: Kecepatan & Ukuran CPU** | Batch-1 Latency · Sync/Async Throughput · Ukuran | `0.2288 ms` (**4.34x**) · `28,885` / `33,363.8` dom/s (**6.23x**) · `325.9 KB` (**-71.3%**) |
+| **Fase 3: Graph Denoising** | Reduksi *Giant Cluster* (LCC) · Klaster Bersih | `46,414 -> 10,763` (**-76.81%**) · `59,270` klaster · `5,410` edge beracun dihapus |
+| **Fase 3: Top 100 Chokepoints** | Cakupan Top 100 `tracker_id` | **`55.71%`** (`12,952` dari `23,247` domain terlacak) · `32,136` IP Cloudflare tersaring |
+| **Fase 4: CertStream Replay** | 60 domain unik (`46` sertifikat, `3` duplikat disaring) | `0.3094 ms`/domain · `30` diblokir · `33` `*.pages.dev` · `32` masuk antrean sandbox |
+| **Fase 4: Visual AI OpenVINO FP16** | Latensi CPU · Paritas Kosinus · Pemisahan Polimorfik | `0.6674 ms`/gambar (`75.25 KB`, parity `1.0`) · min klon sama `0.9925` vs sah maks `-0.1155` |
+
+---
+
+## Pengujian Lokal Otomatis
+
+Jalankan seluruh suite pengujian (`pytest` unit, integrasi model/DNS/graf/sandbox/visual, dan *headless* Streamlit `AppTest` untuk semua 7 tab):
+
+```bash
+python -m pytest tests/ -v
+```
+
+Untuk menguji sintaks seluruh modul inti secara cepat:
+```bash
+python -m py_compile src/radar_sandbox/certstream_listener.py src/radar_sandbox/playwright_sandbox.py src/ai_models/visual_embedding.py src/dashboard/app.py
+```
+
+---
+
+## Batasan Jujur & *Responsible AI*
+
+1. **Cakupan DNS Router Lokal (Pertahanan Berlapis):** Pemblokiran di Port 53 melindungi perangkat yang memakai DNS router LAN/Wi-Fi. Perangkat yang mengaktifkan VPN, DNS terenkripsi tingkat peramban/OS (DoH/DoT/Private DNS), atau berpindah ke jaringan seluler operator tidak melewati resolver lokal — sehingga PALANG.IN dirancang sebagai lapisan lokal pelengkap, bukan pengganti penegakan hukum/ISP.
+2. **Sifat Probabilistik Klasifikasi Nama Domain & Penanganan *False Positive*:** Model berbasis karakter (`CharCNN`) efektif mendeteksi domain *zero-day* maupun pola `*.pages.dev` sebelum halaman dibuka, namun berpotensi memberi skor tinggi pada nama sah yang langka atau menyerupai pola leksikal tertentu. PALANG.IN memitigasi risiko ini melalui kalibrasi ambang (`0.89`), perlindungan ambang lebih ketat (`0.97`) untuk `*.go.id` / `*.ac.id` / `*.mil.id` / `*.sch.id`, penjagaan *exact-match* pada platform *shared builder*, dan tombol **Whitelist 1-klik (*human-in-the-loop*)** di dashboard.
+3. **Batas Deteksi Konten Polimorfik & Domain *Stealth*:** Situs berkedok nama wajar (6,1% kelas *stealth*) atau *markup* HTML yang terus diacak (95,6% `html_sha256` unik) tidak selalu terbaca dari string DNS semata. Kombinasi Sandbox + Visual Embedding OpenVINO membantu mendeteksi kemiripan visual dan rantai redirect AMP/CTA, namun tetap dapat dibatasi oleh *cloaking* berbasis geolocation/User-Agent agresif maupun gerbang anti-bot CAPTCHA.
+4. **Privasi 100% Lokal:** Inferensi DNS, pencatatan log kueri SQLite, dan perhitungan embedding visual berjalan sepenuhnya di perangkat lokal tanpa mengirim riwayat penjelajahan ke layanan cloud eksternal.
+5. **Keamanan Sandbox & Kendali Manusia pada *Takedown*:** Eksekusi peramban live pada sandbox **nonaktif secara bawaan** (`ALLOW_LIVE_SANDBOX=false`), dilindungi blokir SSRF IP privat/loopback, penolakan skema non-HTTP, penghentian unduhan, batas waktu `15.000 ms`, dan batas `10` *redirect*. Autonomous Takedown Agent tidak pernah mengirim email/webhook tanpa peninjauan dan persetujuan eksplisit reviewer manusia. Mode *offline replay* & *mock* tersedia penuh agar demonstrasi, riset, dan CI berjalan aman tanpa mengakses situs perjudian langsung.

@@ -27,6 +27,18 @@ paths:
   benchmark_json: "data/processed/benchmark_results.json"
   benchmark_csv: "data/processed/benchmark_results.csv"
   benchmark_md: "data/processed/benchmark_report.md"
+  graph_denoising_json: "data/processed/graph_denoising_summary.json"
+  chokepoints_json: "data/processed/chokepoints_summary.json"
+  chokepoints_csv: "data/processed/top_chokepoints.csv"
+  denoised_clusters_csv: "data/processed/denoised_clusters.csv"
+  takedown_drafts_dir: "data/processed/takedown_drafts"
+  takedown_audit_log_json: "data/processed/takedown_drafts/audit_log.json"
+  radar_output_dir: "data/processed/radar_sandbox"
+  certstream_events_json: "data/processed/radar_sandbox/certstream_events.json"
+  sandbox_reports_json: "data/processed/radar_sandbox/sandbox_reports.json"
+  sandbox_screenshots_dir: "data/processed/radar_sandbox/screenshots"
+  visual_embedding_dir: "models/openvino/visual"
+  visual_similarity_json: "data/processed/radar_sandbox/visual_similarity_summary.json"
 
 data_prep:
   seed: 42
@@ -71,6 +83,7 @@ openvino:
   toolkit_dir: ""
   opset_version: 18
   default_precision: "int8"
+  default_backend: "openvino_int8"
   device: "CPU"
   int8_calibration_samples: 1024
   int8_batch_size: 64
@@ -88,8 +101,25 @@ dns_firewall:
   port: 53
   upstream_dns: "1.1.1.1"
   upstream_dns_fallback: "8.8.8.8"
+  upstream_timeout_sec: 3.0
+  backend: "openvino_int8"
   risk_threshold: 0.89
+  block_ipv4: "0.0.0.0"
+  block_ipv6: "::"
+  block_ttl_sec: 60
   cache_ttl_sec: 300
+  cache_max_size: 4096
+  whitelist_sync_interval_sec: 1.0
+  enable_response_cache: true
+  response_cache_max_size: 4096
+  response_cache_max_ttl_sec: 300
+  protected_suffix_threshold: 0.97
+  protected_suffixes:
+    - "go.id"
+    - "ac.id"
+    - "mil.id"
+    - "sch.id"
+  heartbeat_interval_sec: 5
   default_whitelist:
     - "google.com"
     - "google.co.id"
@@ -107,9 +137,11 @@ dns_firewall:
     - "bankmandiri.co.id"
     - "bni.co.id"
     - "bsi.co.id"
-    - "go.id"
-    - "ac.id"
     - "rekansekolah.id"
+    - "jimdofree.com"
+    - "winamp.com"
+    - "blogs-cloud-updates-1.greptime-website.pages.dev"
+    - "kuangzixian.pages.dev"
 
 graph_intel:
   poisoned_pivots:
@@ -117,12 +149,91 @@ graph_intel:
     - "#"
     - "your-verification-code"
     - "gambleaware.org"
+  extended_poisoned_pivots:
+    - "your_google_verification_code"
+    - "your-google-site-verification-code"
+    - "verification-code"
+    - "google-site-verification"
+    - "gamcare.org.uk"
+    - "egba.eu"
+    - "begambleaware.org"
+    - "gamblingtherapy.org"
+    - "gamstop.co.uk"
+    - "google.co.id"
+    - "google.com"
+    - "facebook.com"
+    - "instagram.com"
+    - "youtube.com"
+    - "twitter.com"
+    - "x.com"
+    - "wa.me"
+    - "api.whatsapp.com"
+    - "whatsapp.com"
+    - "t.me"
+    - "telegram.me"
+    - "t.co"
+    - "bit.ly"
+    - "tinyurl.com"
+    - "cutt.ly"
+    - "s.id"
+    - "linktr.ee"
+    - "shorturl.at"
+    - "rebrand.ly"
+    - "rb.gy"
+    - "is.gd"
+    - "ow.ly"
+    - "bio.link"
+    - "bio.site"
+    - "heylink.me"
+    - "linklist.bio"
+    - "mez.ink"
+    - "msha.ke"
+    - "joy.link"
+    - "direct.lc.chat"
+    - "livechatinc.com"
+    - "tawk.to"
+    - "cloudflare.com"
+    - "w3.org"
+    - "schema.org"
+    - "apple.com"
+    - "play.google.com"
+  min_verification_token_len: 12
+  cloudflare_asns:
+    - "as13335"
+    - "as209242"
+  core_identity_pivot_types:
+    - "tracker_id"
+    - "livechat_id"
+    - "google_site_verification"
+    - "cert_san_hash"
+    - "amp_target_host"
   top_k_chokepoints: 100
 
 takedown_agent:
   require_human_approval: true
   offline_fallback: true
+  min_cluster_domains: 5
+  max_evidence_domains: 50
+  default_recipients:
+    cloudflare_pages: "abuse@cloudflare.com"
+    komdigi: "aduankonten@komdigi.go.id"
+    hosting_ip: "abuse@hosting-provider.invalid"
+    tracker_id: "abuse-review@palang.in.local"
+    livechat_id: "abuse-review@palang.in.local"
+    default: "abuse-review@palang.in.local"
 
 radar_sandbox:
+  certstream_url: "wss://certstream.calidog.io/"
+  replay_sample_count: 60
+  seen_cache_max_size: 20000
+  sandbox_queue_pages_dev_min_score: 0.50
   playwright_timeout_ms: 15000
   max_redirects: 10
+  sandbox_viewport_width: 1280
+  sandbox_viewport_height: 720
+  max_html_bytes: 524288
+  allow_live_sandbox: false
+  visual_image_size: 128
+  visual_embedding_dim: 128
+  visual_similarity_threshold: 0.85
+  visual_default_precision: "fp16"

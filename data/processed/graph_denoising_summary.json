@@ -1,0 +1,1693 @@
+{
+  "generated_at": "2026-12-07T11:30:13Z",
+  "explicit_poisoned_pivots": [
+    "ln.run",
+    "#",
+    "your-verification-code",
+    "gambleaware.org"
+  ],
+  "core_identity_pivot_types": [
+    "tracker_id",
+    "livechat_id",
+    "google_site_verification",
+    "cert_san_hash",
+    "amp_target_host"
+  ],
+  "total_domains_csv": 93746,
+  "total_syndicates_csv": 18292,
+  "total_indicator_rows": 499080,
+  "stages": {
+    "raw_all_non_net": {
+      "domain_nodes": 92704,
+      "pivot_nodes": 167260,
+      "edge_count": 343966,
+      "cluster_count": 17854,
+      "multi_domain_cluster_count": 4279,
+      "singleton_count": 13575,
+      "largest_cluster_size": 47342,
+      "largest_cluster_share_pct": 51.07,
+      "top_10_cluster_sizes": [
+        47342,
+        2313,
+        1107,
+        775,
+        701,
+        576,
+        564,
+        460,
+        383,
+        381
+      ],
+      "hhi_concentration": 0.261946,
+      "isolated_domains": 0
+    },
+    "raw_strong_pivots": {
+      "domain_nodes": 92615,
+      "pivot_nodes": 167258,
+      "edge_count": 336028,
+      "cluster_count": 18706,
+      "multi_domain_cluster_count": 4426,
+      "singleton_count": 14280,
+      "largest_cluster_size": 46414,
+      "largest_cluster_share_pct": 50.11,
+      "top_10_cluster_sizes": [
+        46414,
+        2313,
+        1107,
+        775,
+        701,
+        576,
+        564,
+        383,
+        381,
+        325
+      ],
+      "hhi_concentration": 0.252281,
+      "isolated_domains": 0
+    },
+    "denoised_explicit_4": {
+      "domain_nodes": 92612,
+      "pivot_nodes": 167248,
+      "edge_count": 335052,
+      "cluster_count": 18819,
+      "multi_domain_cluster_count": 4453,
+      "singleton_count": 14366,
+      "largest_cluster_size": 44089,
+      "largest_cluster_share_pct": 47.61,
+      "top_10_cluster_sizes": [
+        44089,
+        2313,
+        1984,
+        1107,
+        775,
+        701,
+        576,
+        564,
+        383,
+        381
+      ],
+      "hhi_concentration": 0.228224,
+      "isolated_domains": 3
+    },
+    "denoised_extended": {
+      "domain_nodes": 92611,
+      "pivot_nodes": 167231,
+      "edge_count": 333811,
+      "cluster_count": 19207,
+      "multi_domain_cluster_count": 4579,
+      "singleton_count": 14628,
+      "largest_cluster_size": 43900,
+      "largest_cluster_share_pct": 47.4,
+      "top_10_cluster_sizes": [
+        43900,
+        2313,
+        1107,
+        1039,
+        775,
+        701,
+        576,
+        564,
+        383,
+        381
+      ],
+      "hhi_concentration": 0.22597,
+      "isolated_domains": 4
+    },
+    "high_precision_core": {
+      "domain_nodes": 85175,
+      "pivot_nodes": 111709,
+      "edge_count": 175885,
+      "cluster_count": 59270,
+      "multi_domain_cluster_count": 3372,
+      "singleton_count": 55898,
+      "largest_cluster_size": 10763,
+      "largest_cluster_share_pct": 12.64,
+      "top_10_cluster_sizes": [
+        10763,
+        701,
+        333,
+        250,
+        234,
+        221,
+        170,
+        170,
+        161,
+        160
+      ],
+      "hhi_concentration": 0.016135,
+      "isolated_domains": 7440
+    }
+  },
+  "deltas": {
+    "lcc_reduction_explicit_4": 2325,
+    "lcc_reduction_extended": 2514,
+    "lcc_reduction_core": 35651,
+    "lcc_reduction_core_pct": 76.81,
+    "clusters_gained_explicit_4": 113,
+    "clusters_gained_extended": 501,
+    "clusters_gained_core": 40564,
+    "removed_explicit_strong_edges": 976,
+    "removed_extended_strong_edges": 2217,
+    "removed_extended_all_edges": 5410
+  },
+  "poisoned_pivot_audit": [
+    {
+      "pivot": "ln.run",
+      "tier": "explicit",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 816,
+      "strong_rows_removed": 420,
+      "unique_domains_affected": 816
+    },
+    {
+      "pivot": "#",
+      "tier": "explicit",
+      "indicator_types": [
+        "google_site_verification"
+      ],
+      "all_rows_removed": 78,
+      "strong_rows_removed": 78,
+      "unique_domains_affected": 78
+    },
+    {
+      "pivot": "your-verification-code",
+      "tier": "explicit",
+      "indicator_types": [
+        "google_site_verification"
+      ],
+      "all_rows_removed": 68,
+      "strong_rows_removed": 68,
+      "unique_domains_affected": 68
+    },
+    {
+      "pivot": "gambleaware.org",
+      "tier": "explicit",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 1373,
+      "strong_rows_removed": 354,
+      "unique_domains_affected": 1373
+    },
+    {
+      "pivot": "gamcare.org.uk",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 1313,
+      "strong_rows_removed": 348,
+      "unique_domains_affected": 348
+    },
+    {
+      "pivot": "egba.eu",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 1107,
+      "strong_rows_removed": 294,
+      "unique_domains_affected": 294
+    },
+    {
+      "pivot": "google.co.id",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 220,
+      "strong_rows_removed": 220,
+      "unique_domains_affected": 220
+    },
+    {
+      "pivot": "gamstop.co.uk",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 146,
+      "strong_rows_removed": 146,
+      "unique_domains_affected": 146
+    },
+    {
+      "pivot": "gamblingtherapy.org",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 98,
+      "strong_rows_removed": 98,
+      "unique_domains_affected": 98
+    },
+    {
+      "pivot": "linklist.bio",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 89,
+      "strong_rows_removed": 89,
+      "unique_domains_affected": 89
+    },
+    {
+      "pivot": "your_google_verification_code",
+      "tier": "extended",
+      "indicator_types": [
+        "google_site_verification"
+      ],
+      "all_rows_removed": 47,
+      "strong_rows_removed": 47,
+      "unique_domains_affected": 47
+    },
+    {
+      "pivot": "short_verification_token",
+      "tier": "placeholder",
+      "indicator_types": [
+        "google_site_verification"
+      ],
+      "all_rows_removed": 36,
+      "strong_rows_removed": 36,
+      "unique_domains_affected": 36
+    },
+    {
+      "pivot": "apple.com",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 11,
+      "strong_rows_removed": 11,
+      "unique_domains_affected": 11
+    },
+    {
+      "pivot": "placeholder_verification_token",
+      "tier": "placeholder",
+      "indicator_types": [
+        "google_site_verification"
+      ],
+      "all_rows_removed": 5,
+      "strong_rows_removed": 5,
+      "unique_domains_affected": 5
+    },
+    {
+      "pivot": "bit.ly",
+      "tier": "extended",
+      "indicator_types": [
+        "amp_target_host"
+      ],
+      "all_rows_removed": 1,
+      "strong_rows_removed": 1,
+      "unique_domains_affected": 1
+    },
+    {
+      "pivot": "heylink.me",
+      "tier": "extended",
+      "indicator_types": [
+        "amp_target_host"
+      ],
+      "all_rows_removed": 1,
+      "strong_rows_removed": 1,
+      "unique_domains_affected": 1
+    },
+    {
+      "pivot": "msha.ke",
+      "tier": "extended",
+      "indicator_types": [
+        "cta_target_host"
+      ],
+      "all_rows_removed": 1,
+      "strong_rows_removed": 1,
+      "unique_domains_affected": 1
+    }
+  ],
+  "raw_syndicates_top10": [
+    {
+      "syndicate_id": 2,
+      "syndicate_code": "SYN-1F96161981",
+      "primary_pivot_type": "amp_target_host",
+      "primary_pivot_value": "locoparrillero.es",
+      "domain_count": 48266
+    },
+    {
+      "syndicate_id": 27,
+      "syndicate_code": "SYN-4AD86895FE",
+      "primary_pivot_type": "favicon_mmh3",
+      "primary_pivot_value": "-1573006185",
+      "domain_count": 2316
+    },
+    {
+      "syndicate_id": 19197,
+      "syndicate_code": "SYN-6B5E960D15",
+      "primary_pivot_type": "cert_san_hash",
+      "primary_pivot_value": "4c97b6b7db479a432c0a1058b784be2681987a7e6d5b0a5abc5ae2403e1eb657",
+      "domain_count": 1107
+    },
+    {
+      "syndicate_id": 606,
+      "syndicate_code": "SYN-628C9E8B89",
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-4l671cntg5",
+      "domain_count": 701
+    },
+    {
+      "syndicate_id": 9354,
+      "syndicate_code": "SYN-A395491A37",
+      "primary_pivot_type": "favicon_mmh3",
+      "primary_pivot_value": "420243849",
+      "domain_count": 582
+    },
+    {
+      "syndicate_id": 230,
+      "syndicate_code": "SYN-A65E2ED8EC",
+      "primary_pivot_type": "cert_san_hash",
+      "primary_pivot_value": "d84d4fa170398dbd8038115f451407280bd88b02cd81f5fd255a34f9664641ff",
+      "domain_count": 564
+    },
+    {
+      "syndicate_id": 2704,
+      "syndicate_code": "SYN-391BCADF1C",
+      "primary_pivot_type": "cert_san_hash",
+      "primary_pivot_value": "03f14b5f1da0bc66ea61eb2ae8358a5230416ff16d543ad96e297d6f25b84bfd",
+      "domain_count": 383
+    },
+    {
+      "syndicate_id": 1768,
+      "syndicate_code": "SYN-5BCDB5A746",
+      "primary_pivot_type": "cert_san_hash",
+      "primary_pivot_value": "a8f868ca7475e4a439d49b65c40b78c98a9e6f9c5944088e4817c755ea4bff8c",
+      "domain_count": 381
+    },
+    {
+      "syndicate_id": 4,
+      "syndicate_code": "SYN-CC77625341",
+      "primary_pivot_type": "cert_san_hash",
+      "primary_pivot_value": "beb77a8239dc86bcb72c0ff41a85db9f9e92bfbc3df893718fc12418b5e1757a",
+      "domain_count": 325
+    },
+    {
+      "syndicate_id": 645,
+      "syndicate_code": "SYN-BCB33CBD7F",
+      "primary_pivot_type": "cert_san_hash",
+      "primary_pivot_value": "2a2dc4d5d17b5d84e63a1cb815d212e034c4874f8b650c34f93899ceb6c1d5bf",
+      "domain_count": 301
+    }
+  ],
+  "top_core_clusters": [
+    {
+      "cluster_id": "CLU-0001",
+      "domain_count": 10763,
+      "pages_dev_count": 441,
+      "pages_dev_pct": 4.1,
+      "pivot_count": 17879,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "gtm-kl7bc3l",
+      "top_trackers": [
+        "gtm-kl7bc3l",
+        "g-t9mgemjys7",
+        "g-404gxe7lr3",
+        "g-v3rhcpztvj",
+        "ua-39467830-1"
+      ],
+      "top_livechats": [
+        "lc_14267874",
+        "lc_12836178",
+        "lc_18557973",
+        "lc_4398181",
+        "lc_13812876"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "0gomovieshd.online",
+        "1.akunidxstar.com",
+        "1.gacoridxstar.com",
+        "1.pusatidxstar.com",
+        "1.situspgbet.com",
+        "1.tikislotaceh.com",
+        "1000toto.net",
+        "1001.strategitotomacau5d.app",
+        "1001situsslot.com",
+        "1001situsslot.pages.dev"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0002",
+      "domain_count": 701,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 1366,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "gtm-wwsdj6sx",
+      "top_trackers": [
+        "gtm-wwsdj6sx",
+        "g-5xrg2zt73l",
+        "g-ccs9dlbm24",
+        "g-36ht3xffqv",
+        "g-rdyj4bb332"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-628C9E8B89"
+      ],
+      "sample_domains": [
+        "000hello888bet.com",
+        "007win20bet.com",
+        "009casinozbet.com",
+        "0mu88bet.com",
+        "100win12bet.com",
+        "100win33bet.com",
+        "10betcasinobet.com",
+        "10betwins.com",
+        "111hu88bet.com",
+        "11betvips.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0003",
+      "domain_count": 333,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 446,
+      "primary_pivot_type": "amp_target_host",
+      "primary_pivot_value": "gamingzonaarea.online",
+      "top_trackers": [
+        "g-02sc1pzqpb",
+        "fbp_815755590817863",
+        "ua-197135747-1",
+        "g-3f0yzkgbjh",
+        "g-qx4hgpqgzn"
+      ],
+      "top_livechats": [
+        "lc_13433877",
+        "lc_13180149",
+        "lc_13164288",
+        "lc_13347120",
+        "lc_18491280"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "1betasiaget.online",
+        "77raja-88.net",
+        "77raja-88.org",
+        "ado-bet88.com",
+        "adobet88.asia",
+        "adobet88.net",
+        "adobet88.town",
+        "adobet88casino.com",
+        "adobet88ku.com",
+        "adobet88tuh.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0004",
+      "domain_count": 250,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 235,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-wlb52ydene",
+      "top_trackers": [
+        "g-wlb52ydene"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "070slot8.com",
+        "11tbet6.com",
+        "8368slot5.com",
+        "8728slotsk.com",
+        "988slot7.com",
+        "98toto9.com",
+        "abcslot9.com",
+        "abutogel3.com",
+        "agenhoki7.com",
+        "albaslotd.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0005",
+      "domain_count": 234,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 321,
+      "primary_pivot_type": "amp_target_host",
+      "primary_pivot_value": "dessertnova.com",
+      "top_trackers": [
+        "ua-63170951-1",
+        "g-3esfk20884",
+        "g-9qyqzn014n",
+        "fbp_2112416772865141",
+        "gtm-mg92g86k"
+      ],
+      "top_livechats": [
+        "lc_13298775",
+        "lc_13202658",
+        "lc_13260075",
+        "lc_12999879",
+        "lc_15553920"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "777dewabet.art",
+        "777dewabet.org",
+        "7metergacor.net",
+        "7meterjp.com",
+        "7metermaxwin.org",
+        "abcbola88.us",
+        "abcbola88.xyz",
+        "adaairasiabet.com",
+        "adabola88.org",
+        "afuzx12345.nyalabetop.in"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0006",
+      "domain_count": 221,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 266,
+      "primary_pivot_type": "amp_target_host",
+      "primary_pivot_value": "lemongranita.com",
+      "top_trackers": [
+        "fbp_813584824642449",
+        "fbp_1598771991277860",
+        "gtm-wpsdkjgb",
+        "fbp_753575471024570",
+        "fbp_606611392364270"
+      ],
+      "top_livechats": [
+        "lc_5782221",
+        "lc_15236172",
+        "lc_13527582",
+        "lc_15417378",
+        "lc_13482351"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "303naga.online",
+        "303naga.site",
+        "88megahoki.online",
+        "aktiv.it.com",
+        "are4slotsplay.cc",
+        "are4slotsplay.com",
+        "are4slotsplay.net",
+        "are4slotsplay.org",
+        "are4slotsplay.xyz",
+        "areagacor.cc"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0007",
+      "domain_count": 170,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 161,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-vm8q32j8c0",
+      "top_trackers": [
+        "g-vm8q32j8c0"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "070slotslot.com",
+        "1121slot1.com",
+        "171slotslot.com",
+        "171slott.com",
+        "180slot1.com",
+        "180slotslot.com",
+        "380slotslot.com",
+        "531slotw.com",
+        "738slotslot.com",
+        "88-bos.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0008",
+      "domain_count": 170,
+      "pages_dev_count": 1,
+      "pages_dev_pct": 0.59,
+      "pivot_count": 216,
+      "primary_pivot_type": "amp_target_host",
+      "primary_pivot_value": "mangoflowyellow.com",
+      "top_trackers": [
+        "g-fswk81fbkr",
+        "gtm-t8qk4nv4",
+        "g-kgvsljwmt6",
+        "gtm-tv7wlsvd",
+        "g-v3kf10hvtp"
+      ],
+      "top_livechats": [
+        "lc_13137144",
+        "lc_13137813",
+        "lc_12983199",
+        "lc_15578208",
+        "lc_15238305"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "77bethoki.info",
+        "77bhoki.space",
+        "77bhoki.xyz",
+        "88visabet.org",
+        "amergacor.club",
+        "b3thoki77.cc",
+        "b77gacor.club",
+        "betbola77.club",
+        "bethoki-77gg.xyz",
+        "bethoki7.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0009",
+      "domain_count": 161,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 148,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-6916c8dx89",
+      "top_trackers": [
+        "g-6916c8dx89"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "171slotz.com",
+        "3126slot4.com",
+        "3126slotr.com",
+        "567slotsv.com",
+        "7276slotsl.com",
+        "738slots4.com",
+        "789jackpotr.com",
+        "8278slotsb.com",
+        "8368slotl.com",
+        "9399slotz.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0010",
+      "domain_count": 160,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 142,
+      "primary_pivot_type": "google_site_verification",
+      "primary_pivot_value": "cgcluksos97bk1jdmygafpd7yq2xi_khlv-9c6iaiwy",
+      "top_trackers": [
+        "ua-105795917-1",
+        "ua-105810441-1",
+        "ua-105086456-1",
+        "fbp_412440454814153",
+        "g-7d4ymbzgcx"
+      ],
+      "top_livechats": [
+        "tawk_6679a0859d7f358570d2d08d",
+        "tawk_690c5d7b9147b8194cd150a8",
+        "tawk_66799f52eaf3bd8d4d13d3c7",
+        "tawk_6946c032ee818a1982e58088",
+        "tawk_64b3f805cc26a871b028b977"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "3prize4d.co",
+        "4dprizewin.org",
+        "88kaisartoto.com",
+        "ad.guugle888slot.net",
+        "af.scatter78slot.top",
+        "al.guugle888slot.net",
+        "always4dprize.com",
+        "anugerahtoto88.org",
+        "ar.scatter78slot.top",
+        "as.guugle888slot.net"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0011",
+      "domain_count": 137,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 131,
+      "primary_pivot_type": "google_site_verification",
+      "primary_pivot_value": "wqtnibguez_6mxuzvww18gqd7i9efaaqsmlbxwdioqi",
+      "top_trackers": [],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "39judi.co",
+        "abatogel.co",
+        "ahlibet888.co",
+        "ahlitogel.co",
+        "antiktogel.co",
+        "asiabet118.co",
+        "bandar778.com",
+        "bangtogel.co",
+        "bayatogel.org",
+        "bet77q.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0012",
+      "domain_count": 129,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 259,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-138onl7lr3",
+      "top_trackers": [
+        "g-138onl7lr3"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "28hoki.org",
+        "389togel.com",
+        "666slot.net",
+        "8278slot.com",
+        "99bett.net",
+        "agenslot77a.com",
+        "apiktogel.com",
+        "apinaga138.org",
+        "apogacor88.org",
+        "artatogel.net"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0013",
+      "domain_count": 124,
+      "pages_dev_count": 117,
+      "pages_dev_pct": 94.35,
+      "pivot_count": 118,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-z8956w4zcs",
+      "top_trackers": [
+        "g-z8956w4zcs"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "888hokinet-musim-bola.pages.dev",
+        "acem25-toto4d-g76toto.pages.dev",
+        "amp-malang-inatogel.pages.dev",
+        "ampsthaigmaxwin.pages.dev",
+        "angka-togel-bis99org.pages.dev",
+        "animetogelnet-timnas-bola.pages.dev",
+        "apk-maxwin-singa4dtogelcom.pages.dev",
+        "asiahokivip.pages.dev",
+        "basicufabet.pages.dev",
+        "batotototonet-jadwal-bola.pages.dev"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0014",
+      "domain_count": 110,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 153,
+      "primary_pivot_type": "amp_target_host",
+      "primary_pivot_value": "lunarispace.com",
+      "top_trackers": [
+        "gtm-ktwtjj63",
+        "g-p2elcpx0gz",
+        "fbp_2211026316424239",
+        "fbp_949160917504618",
+        "ua-203097205-1"
+      ],
+      "top_livechats": [
+        "lc_12983046",
+        "lc_15218085",
+        "lc_13160718",
+        "lc_19624955",
+        "lc_13155591"
+      ],
+      "syndicate_codes": [
+        "SYN-3F19EB2587"
+      ],
+      "sample_domains": [
+        "7winbet.app",
+        "7winbet.store",
+        "7winbetgacor.com",
+        "7winbetlive.com",
+        "7winbetluckyspin.com",
+        "asiabetvegas.net",
+        "bestoto.quest",
+        "bestoto88.club",
+        "bestoto88.net",
+        "bestoto88.red"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0015",
+      "domain_count": 101,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 153,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "gtm-twc6g86g",
+      "top_trackers": [
+        "gtm-twc6g86g",
+        "g-y9fce8kktw",
+        "g-18f57v2ep0",
+        "g-15rpxes5c8",
+        "fbp_421273155191353"
+      ],
+      "top_livechats": [
+        "lc_15008721"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "7mbetslot.com",
+        "aaunationalfootball.judibola.bet",
+        "adventureparadise.de",
+        "agenpragmatictergacor.com",
+        "agensitusjudi.net",
+        "airbet88king.com",
+        "ajaib4d4.com",
+        "apizeus777bcx.com",
+        "badaktogel.co",
+        "bandarsbobet.co"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0016",
+      "domain_count": 101,
+      "pages_dev_count": 66,
+      "pages_dev_pct": 65.35,
+      "pivot_count": 78,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-57tgv76nrq",
+      "top_trackers": [
+        "g-57tgv76nrq",
+        "g-151t9500yj",
+        "fbp_2204946500060362",
+        "fbp_1389509066235830",
+        "gtm-mlb3nb29"
+      ],
+      "top_livechats": [
+        "lc_12657411"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "1dewi11-roma-gacor.pages.dev",
+        "888-nono-gacor.pages.dev",
+        "abcslotyes.pages.dev",
+        "about.indowin66top.com",
+        "accc4d.net",
+        "acccloud.tech",
+        "aim-back-tototogel.pages.dev",
+        "akses.direkturtoto1.lat",
+        "akses.hargatoto48lim.cam",
+        "akses.hargayakin6.net"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0017",
+      "domain_count": 90,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 89,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-qttj6hjv5w",
+      "top_trackers": [
+        "g-qttj6hjv5w"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "11tbet0.com",
+        "8728slotsh.com",
+        "988slot0.com",
+        "98toto6.com",
+        "agenhokiy.com",
+        "albaslot0.com",
+        "asiatogel884.com",
+        "balaitoto0.com",
+        "bambuhoki88u.com",
+        "bandarcolokp1.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0018",
+      "domain_count": 78,
+      "pages_dev_count": 78,
+      "pages_dev_pct": 100.0,
+      "pivot_count": 79,
+      "primary_pivot_type": "google_site_verification",
+      "primary_pivot_value": "y-sisajupiduqxvxn72tvgmhdxt0kk6yybmyfals3-8",
+      "top_trackers": [],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "aviantogel-newrtp.pages.dev",
+        "aviantogel-newslotgacor.pages.dev",
+        "aviantogelrtp-slotgacor.pages.dev",
+        "berastogel-pay-rtp.pages.dev",
+        "captogel-rtpnewslot.pages.dev",
+        "captogel-rtpslot.pages.dev",
+        "fusototo-newrtpslotgacor.pages.dev",
+        "fusototo-newslotrtpegacor.pages.dev",
+        "fusototortp.pages.dev",
+        "haitogel-rtpslotgacor.pages.dev"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0019",
+      "domain_count": 74,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 78,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "fbp_776488579087398",
+      "top_trackers": [
+        "fbp_776488579087398",
+        "gtm-m6cm29",
+        "g-ns0b7603tc",
+        "g-h033jqbrt9"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-D9335B222E"
+      ],
+      "sample_domains": [
+        "11casino.com",
+        "12poker.com",
+        "247365casino.bet",
+        "5188bet.com",
+        "69bet.cc",
+        "8888poker.com",
+        "9188bet.com",
+        "aiconsultant.it.com",
+        "alphabetians.com",
+        "amperabet.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0020",
+      "domain_count": 72,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 71,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-llq8txqmf6",
+      "top_trackers": [
+        "g-llq8txqmf6"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "988slotd.com",
+        "angkabeth.com",
+        "apinagad.com",
+        "balaitotoc.com",
+        "bambuhoki885.com",
+        "bandarcolokh.com",
+        "batamtotok.com",
+        "bola88g.com",
+        "dbltotoj.com",
+        "dewanaga775.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0021",
+      "domain_count": 69,
+      "pages_dev_count": 68,
+      "pages_dev_pct": 98.55,
+      "pivot_count": 68,
+      "primary_pivot_type": "livechat_id",
+      "primary_pivot_value": "lc_15937692",
+      "top_trackers": [],
+      "top_livechats": [
+        "lc_15937692"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "wingslot168-co.pages.dev",
+        "wingslot168-com.pages.dev",
+        "wingslot168-comm.pages.dev",
+        "wingslot168-commm.pages.dev",
+        "wingslot168-coo.pages.dev",
+        "wingslot168.com",
+        "wingslot168a18.pages.dev",
+        "wingslot168abd.pages.dev",
+        "wingslot168afa.pages.dev",
+        "wingslot168afb.pages.dev"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0022",
+      "domain_count": 69,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 57,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-rgx2k1vsws",
+      "top_trackers": [
+        "g-rgx2k1vsws"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "188betab.com",
+        "2739slot2.com",
+        "3126slot1.com",
+        "69betaf.com",
+        "777betaa.com",
+        "77superslotc.com",
+        "albaslote.com",
+        "ambyargacor1.com",
+        "argatoto7.com",
+        "bighoki.org"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0023",
+      "domain_count": 67,
+      "pages_dev_count": 1,
+      "pages_dev_pct": 1.49,
+      "pivot_count": 50,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-qrqfkb8368",
+      "top_trackers": [
+        "g-qrqfkb8368"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "55kbet05.com",
+        "akartotohub.com",
+        "alexistogelgo.com",
+        "ariestogelwa.com",
+        "batamtoto11.com",
+        "bighokiplay.com",
+        "cuanwinplay.com",
+        "dbltotoweb.com",
+        "draja777play.com",
+        "gacorbos88toba.com"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0024",
+      "domain_count": 61,
+      "pages_dev_count": 0,
+      "pages_dev_pct": 0.0,
+      "pivot_count": 70,
+      "primary_pivot_type": "livechat_id",
+      "primary_pivot_value": "lc_15229440",
+      "top_trackers": [
+        "fbp_1446888497421374",
+        "fbp_28300584109621100",
+        "fbp_1883237249394178",
+        "ua-261644323-1",
+        "fbp_1652508882935350"
+      ],
+      "top_livechats": [
+        "lc_15229440"
+      ],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "nyofo10535.pphoki77.win",
+        "pphoki-35.com",
+        "pphoki-37.com",
+        "pphoki-47.com",
+        "pphoki-48.com",
+        "pphoki-7.com",
+        "pphoki-888.cam",
+        "pphoki-888.cfd",
+        "pphoki-888.com",
+        "pphoki-888.cyou"
+      ]
+    },
+    {
+      "cluster_id": "CLU-0025",
+      "domain_count": 60,
+      "pages_dev_count": 2,
+      "pages_dev_pct": 3.33,
+      "pivot_count": 68,
+      "primary_pivot_type": "tracker_id",
+      "primary_pivot_value": "g-fx8xm4tdq9",
+      "top_trackers": [
+        "g-fx8xm4tdq9"
+      ],
+      "top_livechats": [],
+      "syndicate_codes": [
+        "SYN-1F96161981"
+      ],
+      "sample_domains": [
+        "10poker88asia.asia",
+        "1dewa.poker",
+        "1poker88online.asia",
+        "95dewapoker.asia",
+        "agentoto.sakong.website",
+        "asiapoker88.poker",
+        "bbtn4d-slot.online",
+        "becksurbancanvas.com",
+        "betogel.pw",
+        "betogel.us"
+      ]
+    }
+  ],
+  "bridge_demo_subgraph": {
+    "bridge_pivot": "ln.run",
+    "bridge_type": "cta_target_host",
+    "bridge_total_domains": 420,
+    "groups_sampled": 4,
+    "nodes": [
+      {
+        "id": "piv:cta_target_host:ln.run",
+        "label": "cta_target_host:ln.run",
+        "kind": "poisoned_pivot",
+        "group": "poisoned",
+        "is_poisoned": true
+      },
+      {
+        "id": "piv:tracker_id:gtm-kl7bc3l",
+        "label": "tracker_id:gtm-kl7bc3l",
+        "kind": "clean_pivot",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:apitogellink.com",
+        "label": "apitogellink.com",
+        "kind": "domain",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:ayogacor88.com",
+        "label": "ayogacor88.com",
+        "kind": "domain",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:bandarhongkongtogel.com",
+        "label": "bandarhongkongtogel.com",
+        "kind": "domain",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:batmantogellink.com",
+        "label": "batmantogellink.com",
+        "kind": "domain",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:bigslot888.org",
+        "label": "bigslot888.org",
+        "kind": "domain",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:bomingbet77.net",
+        "label": "bomingbet77.net",
+        "kind": "domain",
+        "group": "Cluster-1",
+        "is_poisoned": false
+      },
+      {
+        "id": "piv:tracker_id:g-404gxe7lr3",
+        "label": "tracker_id:g-404gxe7lr3",
+        "kind": "clean_pivot",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:aromatoto4d.net",
+        "label": "aromatoto4d.net",
+        "kind": "domain",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:betogel88login.com",
+        "label": "betogel88login.com",
+        "kind": "domain",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:bukabet77.com",
+        "label": "bukabet77.com",
+        "kind": "domain",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:chutoto303.net",
+        "label": "chutoto303.net",
+        "kind": "domain",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:cotogel.net",
+        "label": "cotogel.net",
+        "kind": "domain",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:dewaslot369.com",
+        "label": "dewaslot369.com",
+        "kind": "domain",
+        "group": "Cluster-2",
+        "is_poisoned": false
+      },
+      {
+        "id": "piv:favicon_mmh3:-160648827",
+        "label": "favicon_mmh3:-160648827",
+        "kind": "clean_pivot",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:agengacor888.ceritasialku.click",
+        "label": "agengacor888.ceritasialku.click",
+        "kind": "domain",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:alfabet777.cukupsudah.click",
+        "label": "alfabet777.cukupsudah.click",
+        "kind": "domain",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:amp-indosatotocyou.pages.dev",
+        "label": "amp-indosatotocyou.pages.dev",
+        "kind": "domain",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:amp-slotonlinemom.pages.dev",
+        "label": "amp-slotonlinemom.pages.dev",
+        "kind": "domain",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:babitogel-alt.pages.dev",
+        "label": "babitogel-alt.pages.dev",
+        "kind": "domain",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:bigsloto288.net",
+        "label": "bigsloto288.net",
+        "kind": "domain",
+        "group": "Cluster-3",
+        "is_poisoned": false
+      },
+      {
+        "id": "piv:favicon_mmh3:184132420",
+        "label": "favicon_mmh3:184132420",
+        "kind": "clean_pivot",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:agenslot168.com",
+        "label": "agenslot168.com",
+        "kind": "domain",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:asdtogel.co",
+        "label": "asdtogel.co",
+        "kind": "domain",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:ddetikslot999.pages.dev",
+        "label": "ddetikslot999.pages.dev",
+        "kind": "domain",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:fixtogel.com",
+        "label": "fixtogel.com",
+        "kind": "domain",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:gilatogel-about.pages.dev",
+        "label": "gilatogel-about.pages.dev",
+        "kind": "domain",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      },
+      {
+        "id": "dom:jnetogel.co",
+        "label": "jnetogel.co",
+        "kind": "domain",
+        "group": "Cluster-4",
+        "is_poisoned": false
+      }
+    ],
+    "edges_before": [
+      [
+        "dom:apitogellink.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:apitogellink.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:ayogacor88.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:ayogacor88.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:bandarhongkongtogel.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:bandarhongkongtogel.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:batmantogellink.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:batmantogellink.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:bigslot888.org",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:bigslot888.org",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:bomingbet77.net",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:bomingbet77.net",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:aromatoto4d.net",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:aromatoto4d.net",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:betogel88login.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:betogel88login.com",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:bukabet77.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:bukabet77.com",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:chutoto303.net",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:chutoto303.net",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:cotogel.net",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:cotogel.net",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:dewaslot369.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:dewaslot369.com",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:agengacor888.ceritasialku.click",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:agengacor888.ceritasialku.click",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:alfabet777.cukupsudah.click",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:alfabet777.cukupsudah.click",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:amp-indosatotocyou.pages.dev",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:amp-indosatotocyou.pages.dev",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:amp-slotonlinemom.pages.dev",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:amp-slotonlinemom.pages.dev",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:babitogel-alt.pages.dev",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:babitogel-alt.pages.dev",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:bigsloto288.net",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:bigsloto288.net",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:agenslot168.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:agenslot168.com",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:asdtogel.co",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:asdtogel.co",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:ddetikslot999.pages.dev",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:ddetikslot999.pages.dev",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:fixtogel.com",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:fixtogel.com",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:gilatogel-about.pages.dev",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:gilatogel-about.pages.dev",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:jnetogel.co",
+        "piv:cta_target_host:ln.run"
+      ],
+      [
+        "dom:jnetogel.co",
+        "piv:favicon_mmh3:184132420"
+      ]
+    ],
+    "edges_after": [
+      [
+        "dom:apitogellink.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:ayogacor88.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:bandarhongkongtogel.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:batmantogellink.com",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:bigslot888.org",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:bomingbet77.net",
+        "piv:tracker_id:gtm-kl7bc3l"
+      ],
+      [
+        "dom:aromatoto4d.net",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:betogel88login.com",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:bukabet77.com",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:chutoto303.net",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:cotogel.net",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:dewaslot369.com",
+        "piv:tracker_id:g-404gxe7lr3"
+      ],
+      [
+        "dom:agengacor888.ceritasialku.click",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:alfabet777.cukupsudah.click",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:amp-indosatotocyou.pages.dev",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:amp-slotonlinemom.pages.dev",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:babitogel-alt.pages.dev",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:bigsloto288.net",
+        "piv:favicon_mmh3:-160648827"
+      ],
+      [
+        "dom:agenslot168.com",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:asdtogel.co",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:ddetikslot999.pages.dev",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:fixtogel.com",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:gilatogel-about.pages.dev",
+        "piv:favicon_mmh3:184132420"
+      ],
+      [
+        "dom:jnetogel.co",
+        "piv:favicon_mmh3:184132420"
+      ]
+    ]
+  }
+}

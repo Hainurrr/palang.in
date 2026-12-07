@@ -1,0 +1,26 @@
+[
+  {
+    "timestamp": "2026-12-07T11:31:09Z",
+    "action": "CREATED",
+    "draft_id": "TD-20261207-113109-CC684B13",
+    "actor": "takedown_agent",
+    "channel": "",
+    "detail": "target=tracker_id:ua-39467830-1 recipient=abuse-review@palang.in.local"
+  },
+  {
+    "timestamp": "2026-12-07T11:31:09Z",
+    "action": "CREATED",
+    "draft_id": "TD-20261207-113109-EB88F982",
+    "actor": "takedown_agent",
+    "channel": "",
+    "detail": "target=non_cloudflare_ip:209.74.68.3 recipient=abuse@hosting-provider.invalid"
+  },
+  {
+    "timestamp": "2026-12-07T11:31:10Z",
+    "action": "CREATED",
+    "draft_id": "TD-20261207-113109-4BEDDD47",
+    "actor": "takedown_agent",
+    "channel": "",
+    "detail": "target=pages_dev_cluster:PD-CLU-0001 (tracker_id:ua-39467830-1) recipient=abuse@cloudflare.com"
+  }
+]

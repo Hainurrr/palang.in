@@ -1,0 +1,552 @@
+{
+  "generated_at_utc": "2026-12-07T11:53:45+00:00",
+  "mode": "mock",
+  "environment": {
+    "playwright_installed": true,
+    "browsers_path": "C:\\Users\\ZENBOOK DUO\\AppData\\Local\\ms-playwright",
+    "chromium_executable": "C:\\Users\\ZENBOOK DUO\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe",
+    "chromium_available": true,
+    "allow_live": false,
+    "timeout_ms": 15000,
+    "max_redirects": 10
+  },
+  "config": {
+    "timeout_ms": 15000,
+    "max_redirects": 10,
+    "max_html_bytes": 524288,
+    "allow_live": false
+  },
+  "stats": {
+    "total_analyzed": 8,
+    "unique_html_sha256": 8,
+    "html_uniqueness_ratio": 1.0,
+    "stealth_detected": 1,
+    "suspicious_count": 6,
+    "avg_redirect_hops": 1.25,
+    "max_redirect_hops_observed": 3,
+    "screenshots_saved": 8
+  },
+  "reports": [
+    {
+      "url": "https://benua14gacor.pages.dev/",
+      "final_url": "https://portal-daftar99.example.invalid/register?ref=bn14",
+      "status_code": 200,
+      "domain": "benua14gacor.pages.dev",
+      "final_domain": "portal-daftar99.example.invalid",
+      "html_sha256": "1341a23e9aa6ae8b35b2d82ae24f87bc84f2f5f94ee8b3a7fc4e0d1592b7e669",
+      "html_bytes": 861,
+      "favicon_mmh3": -257948986,
+      "page_title": "BENUA14GACOR RESMI | benua14gacor.pages.dev",
+      "meta_description": "Situs Resmi Slot Gacor Maxwin Pragmatic Play PG Soft RTP Live Deposit Qris.",
+      "redirect_chain": [
+        {
+          "from_url": "https://benua14gacor.pages.dev/",
+          "to_url": "https://benua14gacor.pages.dev/amp/",
+          "status": 302
+        },
+        {
+          "from_url": "https://benua14gacor.pages.dev/amp/",
+          "to_url": "https://portal-daftar99.example.invalid/register?ref=bn14",
+          "status": 301
+        }
+      ],
+      "redirect_hops": 2,
+      "cross_domain_redirect_hops": 1,
+      "amp_links": [
+        "https://amp-benua14.example-cdn.invalid/amp/daftar",
+        "https://benua14gacor.pages.dev/amp/"
+      ],
+      "js_redirects": [],
+      "cta_links": [
+        "https://portal-daftar99.example.invalid/register?ref=bn14"
+      ],
+      "cta_hosts": [
+        "portal-daftar99.example.invalid"
+      ],
+      "tracker_ids": [
+        "GTM-PG8801",
+        "UA-39467830-1"
+      ],
+      "livechat_ids": [
+        "lc_15937692"
+      ],
+      "google_site_verification": [],
+      "gambling_keywords_found": [
+        "slot",
+        "gacor",
+        "maxwin",
+        "deposit",
+        "rtp live",
+        "pragmatic",
+        "pg soft",
+        "situs resmi"
+      ],
+      "chokepoint_matches": [
+        "lc_15937692",
+        "ua-39467830-1"
+      ],
+      "lexical_risk_score": 0.997692,
+      "lexical_threshold": 0.89,
+      "stealth_score": 1.0,
+      "is_suspicious_content": true,
+      "is_stealth_domain": false,
+      "stealth_reasons": [
+        "cross_domain_redirect(1 hops)",
+        "amp_or_js_redirect",
+        "external_cta(portal-daftar99.example.invalid)",
+        "gambling_keywords(8)",
+        "syndicate_tracker_or_livechat",
+        "known_chokepoint(lc_15937692,ua-39467830-1)"
+      ],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "slot_purple_gold",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/benua14gacor.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://sarang77slot-promo.pages.dev/",
+      "final_url": "https://amp-sarang77.example-cdn.invalid/amp/promo",
+      "status_code": 200,
+      "domain": "sarang77slot-promo.pages.dev",
+      "final_domain": "amp-sarang77.example-cdn.invalid",
+      "html_sha256": "44aa80728a3ce0604b0577ada861d9ea3daef6579ec398a1330323c3b81b3bb2",
+      "html_bytes": 876,
+      "favicon_mmh3": 1802980026,
+      "page_title": "SARANG77 BONUS MEMBER | sarang77slot-promo.pages.dev",
+      "meta_description": "Link Alternatif Sarang77 Slot Zeus Scatter Mahjong Ways Jackpot Withdraw Cepat.",
+      "redirect_chain": [
+        {
+          "from_url": "https://sarang77slot-promo.pages.dev/",
+          "to_url": "https://amp-sarang77.example-cdn.invalid/amp/promo",
+          "status": 302
+        }
+      ],
+      "redirect_hops": 1,
+      "cross_domain_redirect_hops": 1,
+      "amp_links": [
+        "https://amp-sarang77.example-cdn.invalid/amp/promo"
+      ],
+      "js_redirects": [],
+      "cta_links": [
+        "https://portal-daftar99.example.invalid/login?src=sr77"
+      ],
+      "cta_hosts": [
+        "portal-daftar99.example.invalid"
+      ],
+      "tracker_ids": [
+        "UA-39467830-1"
+      ],
+      "livechat_ids": [
+        "lc_15937692"
+      ],
+      "google_site_verification": [],
+      "gambling_keywords_found": [
+        "slot",
+        "scatter",
+        "withdraw",
+        "jackpot",
+        "zeus",
+        "mahjong ways",
+        "link alternatif"
+      ],
+      "chokepoint_matches": [
+        "lc_15937692",
+        "ua-39467830-1"
+      ],
+      "lexical_risk_score": 0.998026,
+      "lexical_threshold": 0.89,
+      "stealth_score": 1.0,
+      "is_suspicious_content": true,
+      "is_stealth_domain": false,
+      "stealth_reasons": [
+        "cross_domain_redirect(1 hops)",
+        "amp_or_js_redirect",
+        "external_cta(portal-daftar99.example.invalid)",
+        "gambling_keywords(7)",
+        "syndicate_tracker_or_livechat",
+        "known_chokepoint(lc_15937692,ua-39467830-1)"
+      ],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "slot_purple_gold",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/sarang77slot-promo.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://maxwin88-alternatif.pages.dev/",
+      "final_url": "https://daftar-bandar88.example.invalid/lobby",
+      "status_code": 200,
+      "domain": "maxwin88-alternatif.pages.dev",
+      "final_domain": "daftar-bandar88.example.invalid",
+      "html_sha256": "2a788032d728580f22d7d079ab6eb985296f3dc9c5a5428e610c7a4c36c35a94",
+      "html_bytes": 851,
+      "favicon_mmh3": -1659319013,
+      "page_title": "MAXWIN88 LINK VIP | maxwin88-alternatif.pages.dev",
+      "meta_description": "Bandar Slot Gacor Terpercaya Bonus New Member Scatter Hitam RTP Live Hari Ini.",
+      "redirect_chain": [
+        {
+          "from_url": "https://maxwin88-alternatif.pages.dev/",
+          "to_url": "https://cdn-amp88.example.invalid/amp/",
+          "status": 302
+        },
+        {
+          "from_url": "https://cdn-amp88.example.invalid/amp/",
+          "to_url": "https://daftar-bandar88.example.invalid/join",
+          "status": 302
+        },
+        {
+          "from_url": "https://daftar-bandar88.example.invalid/join",
+          "to_url": "https://daftar-bandar88.example.invalid/lobby",
+          "status": 200
+        }
+      ],
+      "redirect_hops": 3,
+      "cross_domain_redirect_hops": 2,
+      "amp_links": [
+        "https://cdn-amp88.example.invalid/amp/"
+      ],
+      "js_redirects": [],
+      "cta_links": [
+        "https://daftar-bandar88.example.invalid/join"
+      ],
+      "cta_hosts": [
+        "daftar-bandar88.example.invalid"
+      ],
+      "tracker_ids": [
+        "G-88MAXWIN12",
+        "UA-39467830-1"
+      ],
+      "livechat_ids": [
+        "lc_15937692"
+      ],
+      "google_site_verification": [],
+      "gambling_keywords_found": [
+        "slot",
+        "gacor",
+        "maxwin",
+        "scatter",
+        "rtp live",
+        "bandar",
+        "bonus new member"
+      ],
+      "chokepoint_matches": [
+        "lc_15937692",
+        "ua-39467830-1"
+      ],
+      "lexical_risk_score": 0.998292,
+      "lexical_threshold": 0.89,
+      "stealth_score": 1.0,
+      "is_suspicious_content": true,
+      "is_stealth_domain": false,
+      "stealth_reasons": [
+        "cross_domain_redirect(2 hops)",
+        "amp_or_js_redirect",
+        "external_cta(daftar-bandar88.example.invalid)",
+        "gambling_keywords(7)",
+        "syndicate_tracker_or_livechat",
+        "known_chokepoint(lc_15937692,ua-39467830-1)"
+      ],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "slot_purple_gold",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/maxwin88-alternatif.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://walk-the-talk.pages.dev/",
+      "final_url": "https://portal-daftar99.example.invalid/register?ref=stealth01",
+      "status_code": 200,
+      "domain": "walk-the-talk.pages.dev",
+      "final_domain": "portal-daftar99.example.invalid",
+      "html_sha256": "04b49c9ee417a9ff6ec55dc58950f056bf995a5341b5cbc40918a33417f6add4",
+      "html_bytes": 996,
+      "favicon_mmh3": 1598534137,
+      "page_title": "KLON STEALTH GACOR77 | walk-the-talk.pages.dev",
+      "meta_description": "Selamat datang \u2014 klaim bonus new member slot gacor maxwin RTP live pragmatic deposit instan.",
+      "redirect_chain": [
+        {
+          "from_url": "https://walk-the-talk.pages.dev/",
+          "to_url": "https://stealth-amp.example.invalid/amp/go",
+          "status": 302
+        },
+        {
+          "from_url": "https://stealth-amp.example.invalid/amp/go",
+          "to_url": "https://portal-daftar99.example.invalid/register?ref=stealth01",
+          "status": 301
+        }
+      ],
+      "redirect_hops": 2,
+      "cross_domain_redirect_hops": 2,
+      "amp_links": [
+        "https://stealth-amp.example.invalid/amp/go"
+      ],
+      "js_redirects": [
+        "https://stealth-amp.example.invalid/amp/go"
+      ],
+      "cta_links": [
+        "https://portal-daftar99.example.invalid/register?ref=stealth01"
+      ],
+      "cta_hosts": [
+        "portal-daftar99.example.invalid"
+      ],
+      "tracker_ids": [
+        "UA-39467830-1"
+      ],
+      "livechat_ids": [
+        "lc_15937692"
+      ],
+      "google_site_verification": [],
+      "gambling_keywords_found": [
+        "slot",
+        "gacor",
+        "maxwin",
+        "deposit",
+        "rtp live",
+        "pragmatic",
+        "bonus new member"
+      ],
+      "chokepoint_matches": [
+        "lc_15937692",
+        "ua-39467830-1"
+      ],
+      "lexical_risk_score": 0.002903,
+      "lexical_threshold": 0.89,
+      "stealth_score": 1.0,
+      "is_suspicious_content": true,
+      "is_stealth_domain": true,
+      "stealth_reasons": [
+        "cross_domain_redirect(2 hops)",
+        "amp_or_js_redirect",
+        "external_cta(portal-daftar99.example.invalid)",
+        "gambling_keywords(7)",
+        "syndicate_tracker_or_livechat",
+        "known_chokepoint(lc_15937692,ua-39467830-1)"
+      ],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "slot_purple_gold",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/walk-the-talk.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://simpatitogel-live.pages.dev/",
+      "final_url": "https://bandar4d-vip.example.invalid/login",
+      "status_code": 200,
+      "domain": "simpatitogel-live.pages.dev",
+      "final_domain": "bandar4d-vip.example.invalid",
+      "html_sha256": "5d88233b5124ce4e8fa48aee8d417e41a40b5440687af68e93e9215fb1472b15",
+      "html_bytes": 836,
+      "favicon_mmh3": -526255613,
+      "page_title": "SIMPATITOGEL PASARAN 4D | simpatitogel-live.pages.dev",
+      "meta_description": "Bandar Togel Online Resmi Result 4D Hari Ini Deposit Pulsa Withdraw Cepat Jackpot.",
+      "redirect_chain": [
+        {
+          "from_url": "https://simpatitogel-live.pages.dev/",
+          "to_url": "https://bandar4d-vip.example.invalid/login",
+          "status": 302
+        }
+      ],
+      "redirect_hops": 1,
+      "cross_domain_redirect_hops": 1,
+      "amp_links": [
+        "https://amp-tgl.example.invalid/amp/togel"
+      ],
+      "js_redirects": [],
+      "cta_links": [
+        "https://bandar4d-vip.example.invalid/login"
+      ],
+      "cta_hosts": [
+        "bandar4d-vip.example.invalid"
+      ],
+      "tracker_ids": [
+        "GTM-K9TGL44"
+      ],
+      "livechat_ids": [
+        "lc_99204411"
+      ],
+      "google_site_verification": [],
+      "gambling_keywords_found": [
+        "togel",
+        "deposit",
+        "withdraw",
+        "jackpot",
+        "bandar"
+      ],
+      "chokepoint_matches": [],
+      "lexical_risk_score": 0.99724,
+      "lexical_threshold": 0.89,
+      "stealth_score": 1.0,
+      "is_suspicious_content": true,
+      "is_stealth_domain": false,
+      "stealth_reasons": [
+        "cross_domain_redirect(1 hops)",
+        "amp_or_js_redirect",
+        "external_cta(bandar4d-vip.example.invalid)",
+        "gambling_keywords(5)",
+        "syndicate_tracker_or_livechat"
+      ],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "togel_crimson_grid",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/simpatitogel-live.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://raja4dtogel-resmi.pages.dev/",
+      "final_url": "https://bandar4d-vip.example.invalid/register",
+      "status_code": 200,
+      "domain": "raja4dtogel-resmi.pages.dev",
+      "final_domain": "bandar4d-vip.example.invalid",
+      "html_sha256": "69b3965fe1082da20210cd765c7ebfcc12f4b7e6f5b5894683744d0f265160a6",
+      "html_bytes": 824,
+      "favicon_mmh3": -539532861,
+      "page_title": "RAJA4DTOGEL RESULT LIVE | raja4dtogel-resmi.pages.dev",
+      "meta_description": "Situs Resmi Bandar Togel 4D Live Result Tercepat Bonus Deposit Member Baru.",
+      "redirect_chain": [
+        {
+          "from_url": "https://raja4dtogel-resmi.pages.dev/",
+          "to_url": "https://bandar4d-vip.example.invalid/register",
+          "status": 302
+        }
+      ],
+      "redirect_hops": 1,
+      "cross_domain_redirect_hops": 1,
+      "amp_links": [
+        "https://amp-tgl.example.invalid/amp/raja4d"
+      ],
+      "js_redirects": [],
+      "cta_links": [
+        "https://bandar4d-vip.example.invalid/register"
+      ],
+      "cta_hosts": [
+        "bandar4d-vip.example.invalid"
+      ],
+      "tracker_ids": [
+        "GTM-K9TGL44"
+      ],
+      "livechat_ids": [
+        "lc_99204411"
+      ],
+      "google_site_verification": [],
+      "gambling_keywords_found": [
+        "togel",
+        "deposit",
+        "bandar",
+        "situs resmi"
+      ],
+      "chokepoint_matches": [],
+      "lexical_risk_score": 0.999313,
+      "lexical_threshold": 0.89,
+      "stealth_score": 1.0,
+      "is_suspicious_content": true,
+      "is_stealth_domain": false,
+      "stealth_reasons": [
+        "cross_domain_redirect(1 hops)",
+        "amp_or_js_redirect",
+        "external_cta(bandar4d-vip.example.invalid)",
+        "gambling_keywords(4)",
+        "syndicate_tracker_or_livechat"
+      ],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "togel_crimson_grid",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/raja4dtogel-resmi.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://astro-docs-guide.pages.dev/",
+      "final_url": "https://astro-docs-guide.pages.dev/",
+      "status_code": 200,
+      "domain": "astro-docs-guide.pages.dev",
+      "final_domain": "astro-docs-guide.pages.dev",
+      "html_sha256": "a5dd946de895e9c123e4ba965ce817ae1943ca6aa8ecabc6b4c69d47e5a0d376",
+      "html_bytes": 663,
+      "favicon_mmh3": 1376713125,
+      "page_title": "Astro Static Site Guide | astro-docs-guide.pages.dev",
+      "meta_description": "Technical documentation for building fast static websites with Markdown components and TypeScript.",
+      "redirect_chain": [],
+      "redirect_hops": 0,
+      "cross_domain_redirect_hops": 0,
+      "amp_links": [],
+      "js_redirects": [],
+      "cta_links": [],
+      "cta_hosts": [],
+      "tracker_ids": [],
+      "livechat_ids": [],
+      "google_site_verification": [],
+      "gambling_keywords_found": [],
+      "chokepoint_matches": [],
+      "lexical_risk_score": 0.005302,
+      "lexical_threshold": 0.89,
+      "stealth_score": 0.0,
+      "is_suspicious_content": false,
+      "is_stealth_domain": false,
+      "stealth_reasons": [],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "benign_white_docs",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/astro-docs-guide.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    },
+    {
+      "url": "https://green-ledger-app.pages.dev/",
+      "final_url": "https://green-ledger-app.pages.dev/",
+      "status_code": 200,
+      "domain": "green-ledger-app.pages.dev",
+      "final_domain": "green-ledger-app.pages.dev",
+      "html_sha256": "8396497d03bc4046418a20f95a930a08b7c2396c46933fff35d63cda902b0d79",
+      "html_bytes": 667,
+      "favicon_mmh3": -1187694461,
+      "page_title": "GreenLedger Carbon Tracker | green-ledger-app.pages.dev",
+      "meta_description": "Quarterly sustainability accounting dashboard tracking renewable energy metrics and ESG reporting.",
+      "redirect_chain": [],
+      "redirect_hops": 0,
+      "cross_domain_redirect_hops": 0,
+      "amp_links": [],
+      "js_redirects": [],
+      "cta_links": [],
+      "cta_hosts": [],
+      "tracker_ids": [],
+      "livechat_ids": [],
+      "google_site_verification": [],
+      "gambling_keywords_found": [],
+      "chokepoint_matches": [],
+      "lexical_risk_score": 0.148816,
+      "lexical_threshold": 0.89,
+      "stealth_score": 0.0,
+      "is_suspicious_content": false,
+      "is_stealth_domain": false,
+      "stealth_reasons": [],
+      "status": "MOCK_COMPLETED",
+      "mode": "mock",
+      "template_group": "benign_mint_saas",
+      "captured_at_utc": "2026-12-07T11:53:45+00:00",
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/green-ledger-app.pages.dev.png",
+      "redirect_limit_exceeded": false,
+      "timeout_ms": 15000,
+      "max_redirects": 10
+    }
+  ]
+}
