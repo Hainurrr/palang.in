@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-12-07T10:12:58Z",
+  "offline_mode": true,
+  "preserved_existing_file": false,
+  "tranco": {
+    "source_mode": "rebuilt_from_local_backup",
+    "raw_rows": 1000000,
+    "output_rows": 100000,
+    "backup_path": "data\\raw\\tranco_top1m.csv",
+    "dropped_invalid": 0,
+    "dropped_duplicate": 0,
+    "dropped_pos_overlap_gt_cutoff": 63,
+    "dropped_suspicious_top_cutoff": 182,
+    "dropped_suspicious_gt_cutoff": 1721,
+    "safe_rank_cutoff": 10000
+  },
+  "pages_dev": {
+    "raw_candidates": 914,
+    "dropped_invalid": 0,
+    "dropped_suspicious": 15,
+    "dropped_positive_overlap": 0,
+    "dropped_duplicate": 0,
+    "by_source": {
+      "github_api": {
+        "raw": 190,
+        "kept": 190,
+        "dropped_invalid": 0,
+        "dropped_suspicious": 0,
+        "dropped_positive_overlap": 0,
+        "dropped_duplicate": 0
+      },
+      "hackernews": {
+        "raw": 650,
+        "kept": 649,
+        "dropped_invalid": 0,
+        "dropped_suspicious": 1,
+        "dropped_positive_overlap": 0,
+        "dropped_duplicate": 0
+      },
+      "npm_registry": {
+        "raw": 8,
+        "kept": 8,
+        "dropped_invalid": 0,
+        "dropped_suspicious": 0,
+        "dropped_positive_overlap": 0,
+        "dropped_duplicate": 0
+      },
+      "wikidata": {
+        "raw": 66,
+        "kept": 52,
+        "dropped_invalid": 0,
+        "dropped_suspicious": 14,
+        "dropped_positive_overlap": 0,
+        "dropped_duplicate": 0
+      }
+    },
+    "final_kept": 899
+  },
+  "source_errors": {},
+  "outputs": {
+    "tranco_csv": "data\\raw\\tranco_top100k.csv",
+    "legitimate_pages_dev_csv": "data\\raw\\legitimate_pages_dev.csv"
+  }
+}

@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Fase 4 full pipeline dependencies (Radar, Playwright Sandbox, Visual Embedding, Optional Neo4j)
+certstream>=1.12
+playwright>=1.45
+pillow>=10.0
+torchvision>=0.19
+neo4j>=5.20

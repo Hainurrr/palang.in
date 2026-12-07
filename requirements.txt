@@ -1,0 +1,19 @@
+# Core dependencies for PALANG.IN (Fase 1 - Fase 3)
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+pyyaml>=6.0
+python-dotenv>=1.0
+requests>=2.31
+torch>=2.4
+onnx>=1.16
+onnxscript>=0.1
+openvino>=2024.4
+nncf>=2.12
+psutil>=5.9
+tqdm>=4.66
+dnslib>=0.9.24
+networkx>=3.2
+streamlit>=1.36
+plotly>=5.22
+pytest>=8.0

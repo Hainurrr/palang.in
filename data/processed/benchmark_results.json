@@ -1,0 +1,1019 @@
+{
+  "generated_at": "2026-12-07T10:17:39Z",
+  "environment": {
+    "python_version": "3.14.3",
+    "cpu_cores_logical": 20,
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "openvino_device": "CPU",
+    "openvino_version": "2026.4.0-22959-99c81491cc3-releases/2026/4"
+  },
+  "test_rows": 29072,
+  "test_pages_dev_rows": 4547,
+  "calibrated_threshold": 0.89,
+  "backends": {
+    "pytorch_cpu": {
+      "disk_size_kb": 1135.84,
+      "rss_mb": 1428.14,
+      "rss_delta_mb": 753.05,
+      "latency_batch1": {
+        "mean_ms": 0.994,
+        "p50_ms": 1.0191,
+        "p95_ms": 1.2972,
+        "p99_ms": 1.4337,
+        "min_ms": 0.6517,
+        "qps": 1006.08,
+        "speedup_vs_pytorch": 1.0
+      },
+      "throughput": {
+        "batch_size": 256,
+        "batch_mean_ms": 55.1871,
+        "domains_per_sec": 4638.77,
+        "speedup_vs_pytorch": 1.0,
+        "async_domains_per_sec": null,
+        "async_streams": null
+      },
+      "metrics_at_0_50": {
+        "overall": {
+          "threshold": 0.5,
+          "accuracy": 0.978089,
+          "precision": 0.983472,
+          "recall": 0.970928,
+          "f1": 0.977159,
+          "fpr": 0.015228,
+          "fnr": 0.029072,
+          "roc_auc": 0.994161,
+          "pr_auc": 0.995173,
+          "tp": 13626,
+          "fp": 229,
+          "tn": 14809,
+          "fn": 408,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.991643,
+          "precision": 0.998178,
+          "recall": 0.9932,
+          "f1": 0.995683,
+          "fpr": 0.059259,
+          "fnr": 0.0068,
+          "roc_auc": 0.997497,
+          "pr_auc": 0.999924,
+          "tp": 4382,
+          "fp": 8,
+          "tn": 127,
+          "fn": 30,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.975576,
+          "precision": 0.976651,
+          "recall": 0.960715,
+          "f1": 0.968617,
+          "fpr": 0.014829,
+          "fnr": 0.039285,
+          "roc_auc": 0.992111,
+          "pr_auc": 0.991494,
+          "tp": 9244,
+          "fp": 221,
+          "tn": 14682,
+          "fn": 378,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.5,
+          "accuracy": 0.985171,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.014829,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 221,
+          "tn": 14682,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      },
+      "metrics_at_calibrated": {
+        "overall": {
+          "threshold": 0.89,
+          "accuracy": 0.977676,
+          "precision": 0.992494,
+          "recall": 0.961023,
+          "f1": 0.976505,
+          "fpr": 0.006783,
+          "fnr": 0.038977,
+          "roc_auc": 0.994161,
+          "pr_auc": 0.995173,
+          "tp": 13487,
+          "fp": 102,
+          "tn": 14936,
+          "fn": 547,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.989224,
+          "precision": 0.999313,
+          "recall": 0.989574,
+          "f1": 0.99442,
+          "fpr": 0.022222,
+          "fnr": 0.010426,
+          "roc_auc": 0.997497,
+          "pr_auc": 0.999924,
+          "tp": 4366,
+          "fp": 3,
+          "tn": 132,
+          "fn": 46,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.975535,
+          "precision": 0.989262,
+          "recall": 0.947932,
+          "f1": 0.968156,
+          "fpr": 0.006643,
+          "fnr": 0.052068,
+          "roc_auc": 0.992111,
+          "pr_auc": 0.991494,
+          "tp": 9121,
+          "fp": 99,
+          "tn": 14804,
+          "fn": 501,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.89,
+          "accuracy": 0.993357,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.006643,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 99,
+          "tn": 14804,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      }
+    },
+    "openvino_fp32": {
+      "disk_size_kb": 1140.06,
+      "rss_mb": 2326.35,
+      "rss_delta_mb": 894.2,
+      "latency_batch1": {
+        "mean_ms": 0.2936,
+        "p50_ms": 0.269,
+        "p95_ms": 0.4296,
+        "p99_ms": 0.559,
+        "min_ms": 0.2198,
+        "qps": 3406.25,
+        "speedup_vs_pytorch": 3.386
+      },
+      "throughput": {
+        "batch_size": 256,
+        "batch_mean_ms": 36.6764,
+        "domains_per_sec": 6979.96,
+        "async_domains_per_sec": 10373.08,
+        "async_streams": 6,
+        "speedup_vs_pytorch": 1.505
+      },
+      "metrics_at_0_50": {
+        "overall": {
+          "threshold": 0.5,
+          "accuracy": 0.978089,
+          "precision": 0.983472,
+          "recall": 0.970928,
+          "f1": 0.977159,
+          "fpr": 0.015228,
+          "fnr": 0.029072,
+          "roc_auc": 0.994161,
+          "pr_auc": 0.995173,
+          "tp": 13626,
+          "fp": 229,
+          "tn": 14809,
+          "fn": 408,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.991643,
+          "precision": 0.998178,
+          "recall": 0.9932,
+          "f1": 0.995683,
+          "fpr": 0.059259,
+          "fnr": 0.0068,
+          "roc_auc": 0.997497,
+          "pr_auc": 0.999924,
+          "tp": 4382,
+          "fp": 8,
+          "tn": 127,
+          "fn": 30,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.975576,
+          "precision": 0.976651,
+          "recall": 0.960715,
+          "f1": 0.968617,
+          "fpr": 0.014829,
+          "fnr": 0.039285,
+          "roc_auc": 0.992111,
+          "pr_auc": 0.991494,
+          "tp": 9244,
+          "fp": 221,
+          "tn": 14682,
+          "fn": 378,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.5,
+          "accuracy": 0.985171,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.014829,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 221,
+          "tn": 14682,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      },
+      "metrics_at_calibrated": {
+        "overall": {
+          "threshold": 0.89,
+          "accuracy": 0.977676,
+          "precision": 0.992494,
+          "recall": 0.961023,
+          "f1": 0.976505,
+          "fpr": 0.006783,
+          "fnr": 0.038977,
+          "roc_auc": 0.994161,
+          "pr_auc": 0.995173,
+          "tp": 13487,
+          "fp": 102,
+          "tn": 14936,
+          "fn": 547,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.989224,
+          "precision": 0.999313,
+          "recall": 0.989574,
+          "f1": 0.99442,
+          "fpr": 0.022222,
+          "fnr": 0.010426,
+          "roc_auc": 0.997497,
+          "pr_auc": 0.999924,
+          "tp": 4366,
+          "fp": 3,
+          "tn": 132,
+          "fn": 46,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.975535,
+          "precision": 0.989262,
+          "recall": 0.947932,
+          "f1": 0.968156,
+          "fpr": 0.006643,
+          "fnr": 0.052068,
+          "roc_auc": 0.992111,
+          "pr_auc": 0.991494,
+          "tp": 9121,
+          "fp": 99,
+          "tn": 14804,
+          "fn": 501,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.89,
+          "accuracy": 0.993357,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.006643,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 99,
+          "tn": 14804,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      }
+    },
+    "openvino_fp16": {
+      "disk_size_kb": 586.1,
+      "rss_mb": 2342.57,
+      "rss_delta_mb": 12.11,
+      "latency_batch1": {
+        "mean_ms": 0.4555,
+        "p50_ms": 0.4204,
+        "p95_ms": 0.705,
+        "p99_ms": 0.8746,
+        "min_ms": 0.3204,
+        "qps": 2195.56,
+        "speedup_vs_pytorch": 2.182
+      },
+      "throughput": {
+        "batch_size": 256,
+        "batch_mean_ms": 65.6229,
+        "domains_per_sec": 3901.08,
+        "async_domains_per_sec": 4577.51,
+        "async_streams": 6,
+        "speedup_vs_pytorch": 0.841
+      },
+      "metrics_at_0_50": {
+        "overall": {
+          "threshold": 0.5,
+          "accuracy": 0.978089,
+          "precision": 0.983472,
+          "recall": 0.970928,
+          "f1": 0.977159,
+          "fpr": 0.015228,
+          "fnr": 0.029072,
+          "roc_auc": 0.994161,
+          "pr_auc": 0.995173,
+          "tp": 13626,
+          "fp": 229,
+          "tn": 14809,
+          "fn": 408,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.991643,
+          "precision": 0.998178,
+          "recall": 0.9932,
+          "f1": 0.995683,
+          "fpr": 0.059259,
+          "fnr": 0.0068,
+          "roc_auc": 0.997497,
+          "pr_auc": 0.999924,
+          "tp": 4382,
+          "fp": 8,
+          "tn": 127,
+          "fn": 30,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.975576,
+          "precision": 0.976651,
+          "recall": 0.960715,
+          "f1": 0.968617,
+          "fpr": 0.014829,
+          "fnr": 0.039285,
+          "roc_auc": 0.992111,
+          "pr_auc": 0.991494,
+          "tp": 9244,
+          "fp": 221,
+          "tn": 14682,
+          "fn": 378,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.5,
+          "accuracy": 0.985171,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.014829,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 221,
+          "tn": 14682,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      },
+      "metrics_at_calibrated": {
+        "overall": {
+          "threshold": 0.89,
+          "accuracy": 0.977676,
+          "precision": 0.992494,
+          "recall": 0.961023,
+          "f1": 0.976505,
+          "fpr": 0.006783,
+          "fnr": 0.038977,
+          "roc_auc": 0.994161,
+          "pr_auc": 0.995173,
+          "tp": 13487,
+          "fp": 102,
+          "tn": 14936,
+          "fn": 547,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.989224,
+          "precision": 0.999313,
+          "recall": 0.989574,
+          "f1": 0.99442,
+          "fpr": 0.022222,
+          "fnr": 0.010426,
+          "roc_auc": 0.997497,
+          "pr_auc": 0.999924,
+          "tp": 4366,
+          "fp": 3,
+          "tn": 132,
+          "fn": 46,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.975535,
+          "precision": 0.989262,
+          "recall": 0.947932,
+          "f1": 0.968156,
+          "fpr": 0.006643,
+          "fnr": 0.052068,
+          "roc_auc": 0.992111,
+          "pr_auc": 0.991494,
+          "tp": 9121,
+          "fp": 99,
+          "tn": 14804,
+          "fn": 501,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.89,
+          "accuracy": 0.993357,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.006643,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 99,
+          "tn": 14804,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      }
+    },
+    "openvino_int8": {
+      "disk_size_kb": 325.9,
+      "rss_mb": 1725.94,
+      "rss_delta_mb": 0.0,
+      "latency_batch1": {
+        "mean_ms": 0.2288,
+        "p50_ms": 0.2126,
+        "p95_ms": 0.3725,
+        "p99_ms": 0.5147,
+        "min_ms": 0.1351,
+        "qps": 4370.69,
+        "speedup_vs_pytorch": 4.344
+      },
+      "throughput": {
+        "batch_size": 256,
+        "batch_mean_ms": 8.8627,
+        "domains_per_sec": 28885.03,
+        "async_domains_per_sec": 33363.8,
+        "async_streams": 6,
+        "speedup_vs_pytorch": 6.227
+      },
+      "metrics_at_0_50": {
+        "overall": {
+          "threshold": 0.5,
+          "accuracy": 0.977711,
+          "precision": 0.981649,
+          "recall": 0.971997,
+          "f1": 0.976799,
+          "fpr": 0.016957,
+          "fnr": 0.028003,
+          "roc_auc": 0.994053,
+          "pr_auc": 0.995108,
+          "tp": 13641,
+          "fp": 255,
+          "tn": 14783,
+          "fn": 393,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.991643,
+          "precision": 0.997951,
+          "recall": 0.993427,
+          "f1": 0.995684,
+          "fpr": 0.066667,
+          "fnr": 0.006573,
+          "roc_auc": 0.997478,
+          "pr_auc": 0.999923,
+          "tp": 4383,
+          "fp": 9,
+          "tn": 126,
+          "fn": 29,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.5,
+          "accuracy": 0.975127,
+          "precision": 0.974116,
+          "recall": 0.96217,
+          "f1": 0.968106,
+          "fpr": 0.016507,
+          "fnr": 0.03783,
+          "roc_auc": 0.991963,
+          "pr_auc": 0.991391,
+          "tp": 9258,
+          "fp": 246,
+          "tn": 14657,
+          "fn": 364,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.5,
+          "accuracy": 0.983493,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.016507,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 246,
+          "tn": 14657,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      },
+      "metrics_at_calibrated": {
+        "overall": {
+          "threshold": 0.89,
+          "accuracy": 0.978054,
+          "precision": 0.992355,
+          "recall": 0.96195,
+          "f1": 0.976916,
+          "fpr": 0.006916,
+          "fnr": 0.03805,
+          "roc_auc": 0.994053,
+          "pr_auc": 0.995108,
+          "tp": 13500,
+          "fp": 104,
+          "tn": 14934,
+          "fn": 534,
+          "support_pos": 14034,
+          "support_neg": 15038,
+          "total": 29072
+        },
+        "pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.989224,
+          "precision": 0.999313,
+          "recall": 0.989574,
+          "f1": 0.99442,
+          "fpr": 0.022222,
+          "fnr": 0.010426,
+          "roc_auc": 0.997478,
+          "pr_auc": 0.999923,
+          "tp": 4366,
+          "fp": 3,
+          "tn": 132,
+          "fn": 46,
+          "support_pos": 4412,
+          "support_neg": 135,
+          "total": 4547
+        },
+        "non_pages_dev": {
+          "threshold": 0.89,
+          "accuracy": 0.975984,
+          "precision": 0.989063,
+          "recall": 0.949283,
+          "f1": 0.968765,
+          "fpr": 0.006777,
+          "fnr": 0.050717,
+          "roc_auc": 0.991963,
+          "pr_auc": 0.991391,
+          "tp": 9134,
+          "fp": 101,
+          "tn": 14802,
+          "fn": 488,
+          "support_pos": 9622,
+          "support_neg": 14903,
+          "total": 24525
+        },
+        "tranco_only": {
+          "threshold": 0.89,
+          "accuracy": 0.993223,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.006777,
+          "fnr": 0.0,
+          "roc_auc": null,
+          "pr_auc": null,
+          "tp": 0,
+          "fp": 101,
+          "tn": 14802,
+          "fn": 0,
+          "support_pos": 0,
+          "support_neg": 14903,
+          "total": 14903
+        }
+      }
+    }
+  },
+  "sanity_probe": {
+    "backend": "openvino_int8",
+    "split": "test",
+    "items": [
+      {
+        "domain": "ezviz7.com",
+        "expected_group": "benign_popular",
+        "source": "tranco",
+        "true_label": 0,
+        "split": "test",
+        "risk_score": 0.096882,
+        "blocked_at_0_50": false,
+        "blocked_at_calibrated": false
+      },
+      {
+        "domain": "domaincontrol.com",
+        "expected_group": "benign_popular",
+        "source": "tranco",
+        "true_label": 0,
+        "split": "test",
+        "risk_score": 0.003758,
+        "blocked_at_0_50": false,
+        "blocked_at_calibrated": false
+      },
+      {
+        "domain": "amazon.com",
+        "expected_group": "benign_popular",
+        "source": "tranco",
+        "true_label": 0,
+        "split": "test",
+        "risk_score": 0.003156,
+        "blocked_at_0_50": false,
+        "blocked_at_calibrated": false
+      },
+      {
+        "domain": "cryptaa.pages.dev",
+        "expected_group": "benign_pages_dev",
+        "source": "hackernews",
+        "true_label": 0,
+        "split": "test",
+        "risk_score": 0.027834,
+        "blocked_at_0_50": false,
+        "blocked_at_calibrated": false
+      },
+      {
+        "domain": "transec-taxonomy.pages.dev",
+        "expected_group": "benign_pages_dev",
+        "source": "hackernews",
+        "true_label": 0,
+        "split": "test",
+        "risk_score": 0.01322,
+        "blocked_at_0_50": false,
+        "blocked_at_calibrated": false
+      },
+      {
+        "domain": "phylaxx.pages.dev",
+        "expected_group": "benign_pages_dev",
+        "source": "hackernews",
+        "true_label": 0,
+        "split": "test",
+        "risk_score": 0.060843,
+        "blocked_at_0_50": false,
+        "blocked_at_calibrated": false
+      },
+      {
+        "domain": "apigacor.onl",
+        "expected_group": "judol_non_pages",
+        "source": "judol_domains",
+        "true_label": 1,
+        "split": "test",
+        "risk_score": 0.987766,
+        "blocked_at_0_50": true,
+        "blocked_at_calibrated": true
+      },
+      {
+        "domain": "casinoadvisor.com",
+        "expected_group": "judol_non_pages",
+        "source": "judol_domains",
+        "true_label": 1,
+        "split": "test",
+        "risk_score": 0.994589,
+        "blocked_at_0_50": true,
+        "blocked_at_calibrated": true
+      },
+      {
+        "domain": "wtobet99.fun",
+        "expected_group": "judol_non_pages",
+        "source": "judol_domains",
+        "true_label": 1,
+        "split": "test",
+        "risk_score": 0.999473,
+        "blocked_at_0_50": true,
+        "blocked_at_calibrated": true
+      },
+      {
+        "domain": "megawayscasino-sports-bet.pages.dev",
+        "expected_group": "judol_pages_dev",
+        "source": "judol_domains",
+        "true_label": 1,
+        "split": "test",
+        "risk_score": 0.9979,
+        "blocked_at_0_50": true,
+        "blocked_at_calibrated": true
+      },
+      {
+        "domain": "maya-brn303.pages.dev",
+        "expected_group": "judol_pages_dev",
+        "source": "judol_domains",
+        "true_label": 1,
+        "split": "test",
+        "risk_score": 0.997195,
+        "blocked_at_0_50": true,
+        "blocked_at_calibrated": true
+      },
+      {
+        "domain": "thailandslotdepositdana.pages.dev",
+        "expected_group": "judol_pages_dev",
+        "source": "judol_domains",
+        "true_label": 1,
+        "split": "test",
+        "risk_score": 0.998136,
+        "blocked_at_0_50": true,
+        "blocked_at_calibrated": true
+      }
+    ]
+  },
+  "pages_dev_error_analysis": {
+    "backend": "openvino_int8",
+    "threshold": 0.89,
+    "total_pos": 4412,
+    "total_neg": 135,
+    "fp_count": 3,
+    "fn_count": 46,
+    "false_positives": [
+      {
+        "domain": "main.mirror-landing-43t.pages.dev",
+        "source": "hackernews",
+        "risk_score": 0.98035
+      },
+      {
+        "domain": "blogs-cloud-updates-1.greptime-website.pages.dev",
+        "source": "hackernews",
+        "risk_score": 0.966368
+      },
+      {
+        "domain": "kuangzixian.pages.dev",
+        "source": "github_api",
+        "risk_score": 0.924478
+      }
+    ],
+    "false_negatives_lowest": [
+      {
+        "domain": "walk-the-talk.pages.dev",
+        "risk_score": 0.002903
+      },
+      {
+        "domain": "wobuzhidao.pages.dev",
+        "risk_score": 0.002948
+      },
+      {
+        "domain": "online-cpt.pages.dev",
+        "risk_score": 0.007522
+      },
+      {
+        "domain": "1-tm.pages.dev",
+        "risk_score": 0.008084
+      },
+      {
+        "domain": "yumeuniverse.pages.dev",
+        "risk_score": 0.008555
+      },
+      {
+        "domain": "sixonenine.pages.dev",
+        "risk_score": 0.009403
+      },
+      {
+        "domain": "competentgroupservices.pages.dev",
+        "risk_score": 0.011976
+      },
+      {
+        "domain": "prblood.pages.dev",
+        "risk_score": 0.013208
+      },
+      {
+        "domain": "tfl.pages.dev",
+        "risk_score": 0.020985
+      },
+      {
+        "domain": "headshot-2027.pages.dev",
+        "risk_score": 0.02125
+      },
+      {
+        "domain": "chadrockmotors-com.pages.dev",
+        "risk_score": 0.022784
+      },
+      {
+        "domain": "xn-ternatett-x7ab-com.pages.dev",
+        "risk_score": 0.029051
+      },
+      {
+        "domain": "bochupedia.pages.dev",
+        "risk_score": 0.032564
+      },
+      {
+        "domain": "nusaonlinelink.pages.dev",
+        "risk_score": 0.046269
+      },
+      {
+        "domain": "pretty-litel-baby.pages.dev",
+        "risk_score": 0.065905
+      },
+      {
+        "domain": "coba-lagi-clv.pages.dev",
+        "risk_score": 0.094406
+      },
+      {
+        "domain": "enrollglobalprepindy.pages.dev",
+        "risk_score": 0.099746
+      },
+      {
+        "domain": "exotglsgp.pages.dev",
+        "risk_score": 0.108347
+      },
+      {
+        "domain": "archive-besydney.pages.dev",
+        "risk_score": 0.113015
+      },
+      {
+        "domain": "ribuan-link.pages.dev",
+        "risk_score": 0.157381
+      }
+    ]
+  },
+  "tranco_error_summary": {
+    "backend": "openvino_int8",
+    "threshold": 0.89,
+    "total_tranco_test": 14903,
+    "fp_count": 101,
+    "top_10k_fp_count": 1,
+    "top_10k_fps": [
+      {
+        "rank": 2519,
+        "domain": "jimdofree.com",
+        "risk_score": 0.90268
+      }
+    ],
+    "lowest_rank_fps": [
+      {
+        "rank": 2519,
+        "domain": "jimdofree.com",
+        "risk_score": 0.90268
+      },
+      {
+        "rank": 10770,
+        "domain": "tampabay.com",
+        "risk_score": 0.950237
+      },
+      {
+        "rank": 11070,
+        "domain": "cricbet99.black",
+        "risk_score": 0.996487
+      },
+      {
+        "rank": 11074,
+        "domain": "exchbet365.live",
+        "risk_score": 0.971345
+      },
+      {
+        "rank": 15379,
+        "domain": "winamp.com",
+        "risk_score": 0.935105
+      },
+      {
+        "rank": 17948,
+        "domain": "emlakjet.com",
+        "risk_score": 0.916953
+      },
+      {
+        "rank": 18568,
+        "domain": "gamasutra.com",
+        "risk_score": 0.907532
+      },
+      {
+        "rank": 23152,
+        "domain": "499bet444.com",
+        "risk_score": 0.994791
+      },
+      {
+        "rank": 25707,
+        "domain": "1xlite-29668.pro",
+        "risk_score": 0.987678
+      },
+      {
+        "rank": 25760,
+        "domain": "pgpkecjaya.org",
+        "risk_score": 0.994906
+      },
+      {
+        "rank": 25783,
+        "domain": "b30tglrahasia188.com",
+        "risk_score": 0.959676
+      },
+      {
+        "rank": 26029,
+        "domain": "psafebet5.com",
+        "risk_score": 0.951808
+      },
+      {
+        "rank": 26713,
+        "domain": "coinseno4d.com",
+        "risk_score": 0.944164
+      },
+      {
+        "rank": 26779,
+        "domain": "dualeotruyenbet.com",
+        "risk_score": 0.92333
+      },
+      {
+        "rank": 26852,
+        "domain": "empire88global.com",
+        "risk_score": 0.923365
+      }
+    ]
+  }
+}

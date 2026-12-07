@@ -1,0 +1,128 @@
+brand:
+  name: "PALANG.IN"
+  wordmark: "P A L [A] N G . [I] N"
+  tagline: "Dipalang di Ujung Jaringan, Lumpuh di Pusat Bandar."
+  block_title: "Akses Dipalang oleh PALANG.IN"
+  block_subtitle: "Permintaan ke domain berisiko tinggi telah dihentikan di ujung jaringan lokal sebelum halaman dimuat."
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  db_path: "data/db/palang_in.db"
+  domains_csv: "data/raw/domains.csv"
+  syndicates_csv: "data/raw/syndicates.csv"
+  indicators_csv: "data/raw/domain_indicators.csv"
+  tranco_csv: "data/raw/tranco_top100k.csv"
+  tranco_backup_csv: "data/raw/tranco_top1m.csv"
+  legitimate_pages_dev_csv: "data/raw/legitimate_pages_dev.csv"
+  train_csv: "data/processed/train.csv"
+  val_csv: "data/processed/val.csv"
+  test_csv: "data/processed/test.csv"
+  test_pages_dev_csv: "data/processed/test_pages_dev.csv"
+  dataset_summary_json: "data/processed/dataset_summary.json"
+  fetch_summary_json: "data/processed/fetch_summary.json"
+  pytorch_dir: "models/pytorch"
+  onnx_dir: "models/onnx"
+  openvino_dir: "models/openvino"
+  benchmark_json: "data/processed/benchmark_results.json"
+  benchmark_csv: "data/processed/benchmark_results.csv"
+  benchmark_md: "data/processed/benchmark_report.md"
+
+data_prep:
+  seed: 42
+  tranco_url: "https://tranco-list.eu/top-1m.csv.zip"
+  tranco_top_n: 100000
+  tranco_safe_rank_cutoff: 10000
+  min_positive_score: 0
+  target_pages_dev_count: 8000
+  min_pages_dev_count: 500
+  request_timeout_sec: 20
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  filter_tranco_gambling_keywords: true
+
+model:
+  max_len: 128
+  alphabet: "-.0123456789abcdefghijklmnopqrstuvwxyz_"
+  embed_dim: 48
+  kernel_sizes: [3, 5, 7]
+  num_filters: 96
+  proj_channels: 192
+  fc_hidden: 128
+  dropout: 0.25
+
+training:
+  seed: 42
+  epochs: 15
+  batch_size: 512
+  learning_rate: 0.0015
+  weight_decay: 0.0001
+  label_smoothing: 0.01
+  grad_clip_norm: 1.0
+  early_stopping_patience: 4
+  pages_dev_neg_weight_cap: 10.0
+  pages_dev_neg_boost: 1.1
+  target_tranco_fpr: 0.015
+  target_pages_dev_fpr: 0.05
+  num_workers: 0
+
+openvino:
+  toolkit_dir: ""
+  opset_version: 18
+  default_precision: "int8"
+  device: "CPU"
+  int8_calibration_samples: 1024
+  int8_batch_size: 64
+  enable_int8: true
+
+benchmark:
+  warmup_runs: 100
+  latency_runs: 1000
+  batch_size: 256
+  batch_warmup: 5
+  batch_runs: 30
+
+dns_firewall:
+  host: "0.0.0.0"
+  port: 53
+  upstream_dns: "1.1.1.1"
+  upstream_dns_fallback: "8.8.8.8"
+  risk_threshold: 0.89
+  cache_ttl_sec: 300
+  default_whitelist:
+    - "google.com"
+    - "google.co.id"
+    - "cloudflare.com"
+    - "github.com"
+    - "microsoft.com"
+    - "office.com"
+    - "wikipedia.org"
+    - "whatsapp.com"
+    - "wa.me"
+    - "kompas.com"
+    - "klikbca.com"
+    - "bca.co.id"
+    - "bri.co.id"
+    - "bankmandiri.co.id"
+    - "bni.co.id"
+    - "bsi.co.id"
+    - "go.id"
+    - "ac.id"
+    - "rekansekolah.id"
+
+graph_intel:
+  poisoned_pivots:
+    - "ln.run"
+    - "#"
+    - "your-verification-code"
+    - "gambleaware.org"
+  top_k_chokepoints: 100
+
+takedown_agent:
+  require_human_approval: true
+  offline_fallback: true
+
+radar_sandbox:
+  playwright_timeout_ms: 15000
+  max_redirects: 10

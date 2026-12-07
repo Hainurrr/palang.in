@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-07T10:16:53Z",
+  "input_name": "input_ids",
+  "output_name": "probabilities",
+  "output_type": "probability",
+  "max_len": 128,
+  "alphabet": "-.0123456789abcdefghijklmnopqrstuvwxyz_",
+  "vocab_size": 41,
+  "default_threshold": 0.5,
+  "calibrated_threshold": 0.89,
+  "onnx_status": "exported",
+  "int8_status": "exported",
+  "versions": {
+    "torch": "2.11.0+cu128",
+    "openvino": "2026.4.0-22959-99c81491cc3-releases/2026/4",
+    "onnx": "1.23.2",
+    "nncf": "3.5.0"
+  },
+  "artifacts": {
+    "pytorch_checkpoint": {
+      "path": "models\\pytorch\\char_cnn_best.pt",
+      "size_kb": 1135.84
+    },
+    "onnx": {
+      "path": "models\\onnx\\char_cnn.onnx",
+      "size_kb": 1148.56
+    },
+    "openvino_fp32": {
+      "xml_path": "models\\openvino\\fp32\\char_cnn.xml",
+      "size_kb": 1140.06
+    },
+    "openvino_fp16": {
+      "xml_path": "models\\openvino\\fp16\\char_cnn.xml",
+      "size_kb": 586.1
+    },
+    "openvino_int8": {
+      "xml_path": "models\\openvino\\int8\\char_cnn.xml",
+      "size_kb": 325.9
+    }
+  },
+  "parity_vs_pytorch_cpu": {
+    "fp32": {
+      "max_abs_diff": 3e-07,
+      "mean_abs_diff": 0.0
+    },
+    "fp16": {
+      "max_abs_diff": 0.0003035,
+      "mean_abs_diff": 1.01e-05
+    },
+    "int8": {
+      "max_abs_diff": 0.0336955,
+      "mean_abs_diff": 0.0018203
+    }
+  }
+}

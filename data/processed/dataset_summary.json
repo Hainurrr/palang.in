@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-12-07T10:13:06Z",
+  "seed": 42,
+  "ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "cleaning": {
+    "domains_raw_rows": 93746,
+    "dropped_noisy_positives": 193,
+    "positives_kept": 93553,
+    "tranco_valid_rows": 100000,
+    "dropped_tranco_overlap": 653,
+    "dropped_tranco_keywords": 0,
+    "tranco_kept": 99347,
+    "pages_dev_raw_rows": 899,
+    "dropped_pages_dev_overlap": 0,
+    "dropped_pages_dev_suspicious": 0,
+    "pages_dev_neg_kept": 899
+  },
+  "total_dataset_rows": 193799,
+  "splits": {
+    "train": {
+      "total": 135657,
+      "positive": 65486,
+      "negative": 70171,
+      "unique_groups": 131060,
+      "strata": {
+        "non_pages_neg": 69542,
+        "non_pages_pos": 44902,
+        "pages_pos": 20584,
+        "pages_neg": 629
+      },
+      "sources": {
+        "tranco": 69542,
+        "judol_domains": 65486,
+        "legitimate_pages_dev": 629
+      }
+    },
+    "val": {
+      "total": 29070,
+      "positive": 14033,
+      "negative": 15037,
+      "unique_groups": 28001,
+      "strata": {
+        "non_pages_neg": 14902,
+        "non_pages_pos": 9622,
+        "pages_pos": 4411,
+        "pages_neg": 135
+      },
+      "sources": {
+        "tranco": 14902,
+        "judol_domains": 14033,
+        "legitimate_pages_dev": 135
+      }
+    },
+    "test": {
+      "total": 29072,
+      "positive": 14034,
+      "negative": 15038,
+      "unique_groups": 27760,
+      "strata": {
+        "non_pages_neg": 14903,
+        "non_pages_pos": 9622,
+        "pages_pos": 4412,
+        "pages_neg": 135
+      },
+      "sources": {
+        "tranco": 14903,
+        "judol_domains": 14034,
+        "legitimate_pages_dev": 135
+      }
+    },
+    "test_pages_dev": {
+      "total": 4547,
+      "positive": 4412,
+      "negative": 135,
+      "unique_groups": 4547,
+      "strata": {
+        "pages_pos": 4412,
+        "pages_neg": 135
+      },
+      "sources": {
+        "judol_domains": 4412,
+        "legitimate_pages_dev": 135
+      }
+    }
+  },
+  "leakage_checks": {
+    "zero_fqdn_overlap_train_val": true,
+    "zero_fqdn_overlap_train_test": true,
+    "zero_fqdn_overlap_val_test": true,
+    "zero_group_overlap_train_val": true,
+    "zero_group_overlap_train_test": true,
+    "zero_group_overlap_val_test": true,
+    "zero_class_fqdn_conflict": true,
+    "zero_class_group_conflict": true
+  },
+  "outputs": {
+    "train_csv": "data\\processed\\train.csv",
+    "val_csv": "data\\processed\\val.csv",
+    "test_csv": "data\\processed\\test.csv",
+    "test_pages_dev_csv": "data\\processed\\test_pages_dev.csv"
+  }
+}

@@ -1,0 +1,167 @@
+[
+  {
+    "epoch": 1,
+    "lr": 0.00148443,
+    "train_loss": 0.199758,
+    "val_overall_f1": 0.965233,
+    "val_overall_fpr": 0.026734,
+    "val_pages_dev_f1": 0.988079,
+    "val_pages_dev_fpr": 0.022222,
+    "val_pages_dev_recall": 0.977103,
+    "composite_f1": 0.976656
+  },
+  {
+    "epoch": 2,
+    "lr": 0.0014384,
+    "train_loss": 0.123128,
+    "val_overall_f1": 0.96463,
+    "val_overall_fpr": 0.038173,
+    "val_pages_dev_f1": 0.991554,
+    "val_pages_dev_fpr": 0.051852,
+    "val_pages_dev_recall": 0.984811,
+    "composite_f1": 0.978092
+  },
+  {
+    "epoch": 3,
+    "lr": 0.00136392,
+    "train_loss": 0.112705,
+    "val_overall_f1": 0.970829,
+    "val_overall_fpr": 0.015828,
+    "val_pages_dev_f1": 0.989351,
+    "val_pages_dev_fpr": 0.014815,
+    "val_pages_dev_recall": 0.97937,
+    "composite_f1": 0.98009
+  },
+  {
+    "epoch": 4,
+    "lr": 0.00126426,
+    "train_loss": 0.10355,
+    "val_overall_f1": 0.969013,
+    "val_overall_fpr": 0.030392,
+    "val_pages_dev_f1": 0.992009,
+    "val_pages_dev_fpr": 0.02963,
+    "val_pages_dev_recall": 0.985037,
+    "composite_f1": 0.980511
+  },
+  {
+    "epoch": 5,
+    "lr": 0.00114375,
+    "train_loss": 0.097945,
+    "val_overall_f1": 0.966629,
+    "val_overall_fpr": 0.038771,
+    "val_pages_dev_f1": 0.993625,
+    "val_pages_dev_fpr": 0.066667,
+    "val_pages_dev_recall": 0.989345,
+    "composite_f1": 0.980127
+  },
+  {
+    "epoch": 6,
+    "lr": 0.00100767,
+    "train_loss": 0.091989,
+    "val_overall_f1": 0.971134,
+    "val_overall_fpr": 0.022012,
+    "val_pages_dev_f1": 0.992582,
+    "val_pages_dev_fpr": 0.022222,
+    "val_pages_dev_recall": 0.985944,
+    "composite_f1": 0.981858
+  },
+  {
+    "epoch": 7,
+    "lr": 0.00086198,
+    "train_loss": 0.085039,
+    "val_overall_f1": 0.972537,
+    "val_overall_fpr": 0.019685,
+    "val_pages_dev_f1": 0.991779,
+    "val_pages_dev_fpr": 0.02963,
+    "val_pages_dev_recall": 0.984584,
+    "composite_f1": 0.982158
+  },
+  {
+    "epoch": 8,
+    "lr": 0.00071302,
+    "train_loss": 0.079503,
+    "val_overall_f1": 0.972447,
+    "val_overall_fpr": 0.017889,
+    "val_pages_dev_f1": 0.992121,
+    "val_pages_dev_fpr": 0.014815,
+    "val_pages_dev_recall": 0.984811,
+    "composite_f1": 0.982284
+  },
+  {
+    "epoch": 9,
+    "lr": 0.00056733,
+    "train_loss": 0.073051,
+    "val_overall_f1": 0.972115,
+    "val_overall_fpr": 0.025271,
+    "val_pages_dev_f1": 0.993967,
+    "val_pages_dev_fpr": 0.059259,
+    "val_pages_dev_recall": 0.989798,
+    "composite_f1": 0.983041
+  },
+  {
+    "epoch": 10,
+    "lr": 0.00043125,
+    "train_loss": 0.066663,
+    "val_overall_f1": 0.968742,
+    "val_overall_fpr": 0.035446,
+    "val_pages_dev_f1": 0.99443,
+    "val_pages_dev_fpr": 0.088889,
+    "val_pages_dev_recall": 0.991612,
+    "composite_f1": 0.981586
+  },
+  {
+    "epoch": 11,
+    "lr": 0.00031074,
+    "train_loss": 0.061188,
+    "val_overall_f1": 0.972479,
+    "val_overall_fpr": 0.020217,
+    "val_pages_dev_f1": 0.993048,
+    "val_pages_dev_fpr": 0.051852,
+    "val_pages_dev_recall": 0.987758,
+    "composite_f1": 0.982764
+  },
+  {
+    "epoch": 12,
+    "lr": 0.00021108,
+    "train_loss": 0.055904,
+    "val_overall_f1": 0.971888,
+    "val_overall_fpr": 0.027466,
+    "val_pages_dev_f1": 0.994201,
+    "val_pages_dev_fpr": 0.088889,
+    "val_pages_dev_recall": 0.991158,
+    "composite_f1": 0.983044
+  },
+  {
+    "epoch": 13,
+    "lr": 0.0001366,
+    "train_loss": 0.052327,
+    "val_overall_f1": 0.972196,
+    "val_overall_fpr": 0.025537,
+    "val_pages_dev_f1": 0.9942,
+    "val_pages_dev_fpr": 0.081481,
+    "val_pages_dev_recall": 0.990932,
+    "composite_f1": 0.983198
+  },
+  {
+    "epoch": 14,
+    "lr": 9.057e-05,
+    "train_loss": 0.049837,
+    "val_overall_f1": 0.972595,
+    "val_overall_fpr": 0.02414,
+    "val_pages_dev_f1": 0.993971,
+    "val_pages_dev_fpr": 0.081481,
+    "val_pages_dev_recall": 0.990478,
+    "composite_f1": 0.983283
+  },
+  {
+    "epoch": 15,
+    "lr": 7.5e-05,
+    "train_loss": 0.0488,
+    "val_overall_f1": 0.972314,
+    "val_overall_fpr": 0.025803,
+    "val_pages_dev_f1": 0.994199,
+    "val_pages_dev_fpr": 0.074074,
+    "val_pages_dev_recall": 0.990705,
+    "composite_f1": 0.983256
+  }
+]
