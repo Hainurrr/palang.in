@@ -16,10 +16,17 @@ htmlcov/
 venv/
 env/
 
-# Local databases & large temporary raw backups
+# Local databases, logs & large temporary raw backups
 data/db/*.db
+data/db/*.db-wal
+data/db/*.db-shm
+data/db/*.db-journal
+*.db-wal
+*.db-shm
+*.db-journal
 data/db/*.sqlite
 data/db/*.sqlite3
+*.log
 data/raw/tranco_top1m.csv
 
 # Jupyter & IDE
