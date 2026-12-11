@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import csv
 import json
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
 
-from src.data_prep.fetch_negatives import normalize_domain
+from src.data_prep.fetch_negatives import (
+    extract_hostname_from_url,
+    is_valid_hostname,
+    normalize_domain,
+)
 
 SHARED_CLOUD_SUFFIXES: frozenset[str] = frozenset(
     {
@@ -42,10 +48,51 @@ SHARED_CLOUD_SUFFIXES: frozenset[str] = frozenset(
     }
 )
 
+PROTECTED_INSTITUTIONAL_SUFFIXES: frozenset[str] = frozenset(
+    {"go.id", "ac.id", "mil.id", "sch.id"}
+)
+VALID_FEEDBACK_LABELS: frozenset[str] = frozenset(
+    {"benign_fp", "judol_fn", "institutional_defaced_subpath"}
+)
+VALID_FEEDBACK_REVIEW_STATUSES: frozenset[str] = frozenset(
+    {"PENDING_REVIEW", "APPROVED_FOR_CURATION", "REJECTED"}
+)
+
 
 def utc_now_iso() -> str:
     """Return current UTC timestamp formatted with millisecond precision."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f\x7f]+")
+
+
+def sanitize_control_chars(value: str) -> str:
+    """Replace ASCII control chars (including CR/LF/tabs) and collapse whitespace."""
+    if not isinstance(value, str):
+        return ""
+    cleaned = _CONTROL_CHAR_RE.sub(" ", value)
+    return " ".join(cleaned.split())
+
+
+def extract_curation_domain(raw_input: str) -> str:
+    """Safely extract and validate a normalized hostname from a domain or URL string."""
+    cleaned = sanitize_control_chars(str(raw_input or ""))
+    if not cleaned:
+        raise ValueError("Masukkan domain atau URL yang valid (tidak boleh kosong).")
+    if " " in cleaned:
+        raise ValueError(
+            "Input mengandung spasi atau karakter kontrol tidak valid; masukkan satu domain atau URL saja."
+        )
+
+    candidate = re.sub(r"^hxxps://", "https://", cleaned, flags=re.IGNORECASE)
+    candidate = re.sub(r"^hxxp://", "http://", candidate, flags=re.IGNORECASE)
+    norm = extract_hostname_from_url(candidate)
+    if not norm or not is_valid_hostname(norm):
+        raise ValueError(
+            f"Domain atau URL tidak valid: {cleaned!r}. Pastikan hostname valid (bukan IP, localhost, atau skema non-HTTP)."
+        )
+    return norm
 
 
 def _parse_iso_utc(ts: str | None) -> datetime | None:
@@ -180,6 +227,23 @@ class FirewallDB:
                     started_at TEXT,
                     last_heartbeat TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS curated_feedback (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    domain TEXT NOT NULL UNIQUE,
+                    feedback_label TEXT NOT NULL,
+                    review_status TEXT NOT NULL DEFAULT 'PENDING_REVIEW',
+                    risk_score REAL NOT NULL DEFAULT 0.0,
+                    source TEXT NOT NULL DEFAULT 'dashboard_hitl',
+                    reviewer TEXT NOT NULL DEFAULT '',
+                    note TEXT NOT NULL DEFAULT '',
+                    guardrail_flag TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    reviewed_at TEXT
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_curated_feedback_status
+                    ON curated_feedback(review_status);
                 """
             )
         self.enforce_shared_cloud_exact_only()
@@ -374,6 +438,30 @@ class FirewallDB:
             )
             return int(cur.lastrowid)
 
+    def clear_dns_logs(self) -> int:
+        """Delete demo query rows from `dns_logs` without altering whitelist or benchmarks."""
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM dns_logs")
+            return max(0, int(cur.rowcount))
+
+    def delete_dns_logs_for_domain(self, domain: str, action: str | None = None) -> int:
+        """Delete DNS log rows for one domain (optionally filtered by action)."""
+        norm = normalize_domain(domain)
+        if not norm:
+            return 0
+        with self._connect() as conn:
+            if action and action.upper() != "ALL":
+                cur = conn.execute(
+                    "DELETE FROM dns_logs WHERE normalized_domain = ? AND action = ?",
+                    (norm, action.upper()),
+                )
+            else:
+                cur = conn.execute(
+                    "DELETE FROM dns_logs WHERE normalized_domain = ?",
+                    (norm,),
+                )
+            return max(0, int(cur.rowcount))
+
     def get_recent_logs(
         self,
         limit: int = 200,
@@ -480,26 +568,48 @@ class FirewallDB:
             ).fetchall()
             return [dict(row) for row in reversed(rows)]
 
-    def get_top_blocked_domains(self, limit: int = 15) -> list[dict]:
+    def get_top_blocked_domains(
+        self,
+        limit: int = 15,
+        exclude_whitelisted: bool = True,
+    ) -> list[dict]:
         """Return most frequently blocked domains with latest risk score and `.pages.dev` flag."""
+        top_n = max(1, int(limit))
+        base_sql = """
+            SELECT
+                normalized_domain,
+                COUNT(*) AS hit_count,
+                MAX(risk_score) AS max_risk_score,
+                MAX(is_pages_dev) AS is_pages_dev,
+                MAX(timestamp) AS last_seen
+            FROM dns_logs
+            WHERE action = 'BLOCKED'
+            GROUP BY normalized_domain
+            ORDER BY hit_count DESC, max_risk_score DESC
+        """
         with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT
-                    normalized_domain,
-                    COUNT(*) AS hit_count,
-                    MAX(risk_score) AS max_risk_score,
-                    MAX(is_pages_dev) AS is_pages_dev,
-                    MAX(timestamp) AS last_seen
-                FROM dns_logs
-                WHERE action = 'BLOCKED'
-                GROUP BY normalized_domain
-                ORDER BY hit_count DESC, max_risk_score DESC
-                LIMIT ?
-                """,
-                (max(1, int(limit)),),
-            ).fetchall()
-            return [dict(row) for row in rows]
+            if not exclude_whitelisted:
+                rows = conn.execute(f"{base_sql}\nLIMIT ?", (top_n,)).fetchall()
+                return [dict(row) for row in rows]
+
+            wl_rows = conn.execute("SELECT domain, match_subdomains FROM whitelist").fetchall()
+            wl_exact = {str(r["domain"]).lower() for r in wl_rows}
+            wl_sub = {str(r["domain"]).lower() for r in wl_rows if int(r["match_subdomains"] or 0) == 1}
+            rows = conn.execute(base_sql).fetchall()
+
+        filtered: list[dict] = []
+        for row in rows:
+            dom = str(row["normalized_domain"] or "").lower()
+            if not dom or dom in wl_exact:
+                continue
+            labels = dom.split(".")
+            parents = [".".join(labels[i:]) for i in range(1, max(1, len(labels) - 1))]
+            if any(p in wl_sub for p in parents):
+                continue
+            filtered.append(dict(row))
+            if len(filtered) >= top_n:
+                break
+        return filtered
 
     def import_benchmark_json(self, json_path: str | Path) -> int:
         """Import Fase 1 `benchmark_results.json` rows idempotently into `benchmarks`."""
@@ -680,3 +790,237 @@ class FirewallDB:
             and age_sec <= float(stale_after_sec)
         )
         return data
+
+    def add_curated_feedback(
+        self,
+        domain: str,
+        feedback_label: str,
+        risk_score: float = 0.0,
+        source: str = "dashboard_hitl",
+        reviewer: str = "",
+        note: str = "",
+        protected_suffixes: Iterable[str] | None = None,
+    ) -> dict:
+        """Stage a normalized domain into curated_feedback under strict PENDING_REVIEW HITL."""
+        norm = extract_curation_domain(str(domain))
+        if norm in SHARED_CLOUD_SUFFIXES:
+            raise ValueError(
+                f"Root shared cloud/builder `{norm}` ditolak oleh guardrail agar tidak melabeli seluruh tenant."
+            )
+
+        lbl = str(feedback_label or "").strip().lower()
+        if lbl not in VALID_FEEDBACK_LABELS:
+            raise ValueError(
+                f"Label feedback tidak dikenali: {feedback_label!r}. Pilih {sorted(VALID_FEEDBACK_LABELS)}."
+            )
+
+        rev_clean = str(reviewer or "").strip()
+        note_clean = str(note or "").strip()
+        if "\r" in rev_clean or "\n" in rev_clean or "\r" in note_clean or "\n" in note_clean:
+            raise ValueError("Karakter newline tidak diizinkan pada reviewer atau catatan feedback.")
+
+        prot_set = {
+            normalize_domain(str(s))
+            for s in (
+                protected_suffixes
+                if protected_suffixes is not None
+                else PROTECTED_INSTITUTIONAL_SUFFIXES
+            )
+            if normalize_domain(str(s))
+        }
+        is_institutional = any(norm == s or norm.endswith(f".{s}") for s in prot_set)
+        eff_label = lbl
+        guardrail_flag = ""
+        if is_institutional and lbl == "judol_fn":
+            eff_label = "institutional_defaced_subpath"
+            guardrail_flag = "institutional_subpath_only"
+        elif lbl == "institutional_defaced_subpath":
+            guardrail_flag = "institutional_subpath_only"
+
+        now_ts = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO curated_feedback (
+                    domain, feedback_label, review_status, risk_score, source,
+                    reviewer, note, guardrail_flag, created_at, reviewed_at
+                )
+                VALUES (?, ?, 'PENDING_REVIEW', ?, ?, ?, ?, ?, ?, NULL)
+                ON CONFLICT(domain) DO UPDATE SET
+                    feedback_label = excluded.feedback_label,
+                    review_status = 'PENDING_REVIEW',
+                    risk_score = excluded.risk_score,
+                    source = excluded.source,
+                    reviewer = CASE WHEN excluded.reviewer != '' THEN excluded.reviewer ELSE curated_feedback.reviewer END,
+                    note = CASE WHEN excluded.note != '' THEN excluded.note ELSE curated_feedback.note END,
+                    guardrail_flag = excluded.guardrail_flag,
+                    created_at = excluded.created_at,
+                    reviewed_at = NULL
+                """,
+                (
+                    norm,
+                    eff_label,
+                    float(risk_score),
+                    str(source or "dashboard_hitl").strip(),
+                    rev_clean,
+                    note_clean,
+                    guardrail_flag,
+                    now_ts,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM curated_feedback WHERE domain = ?",
+                (norm,),
+            ).fetchone()
+            return dict(row)
+
+    def submit_verified_judol_candidate(
+        self,
+        domain_or_url: str,
+        *,
+        risk_score: float = 0.0,
+        source: str = "dashboard_quick_submit",
+        note: str = "",
+        protected_suffixes: Iterable[str] | None = None,
+    ) -> dict:
+        """Normalize a user-verified domain or URL and stage it for HITL PENDING_REVIEW."""
+        clean_dom = extract_curation_domain(domain_or_url)
+        clean_note = sanitize_control_chars(str(note or ""))
+        clean_src = sanitize_control_chars(str(source or "dashboard_quick_submit")) or "dashboard_quick_submit"
+        return self.add_curated_feedback(
+            domain=clean_dom,
+            feedback_label="judol_fn",
+            risk_score=float(risk_score),
+            source=clean_src,
+            note=clean_note,
+            protected_suffixes=protected_suffixes,
+        )
+
+    def review_curated_feedback(
+        self,
+        domain_or_id: str | int,
+        approve: bool,
+        reviewer: str,
+        note: str = "",
+    ) -> dict:
+        """Approve or reject a staged curated feedback item with explicit reviewer attribution."""
+        rev_clean = str(reviewer or "").strip()
+        if not rev_clean:
+            raise ValueError("Nama reviewer wajib diisi sebelum menyetujui atau menolak kurasi feedback.")
+        note_clean = str(note or "").strip()
+        if "\r" in rev_clean or "\n" in rev_clean or "\r" in note_clean or "\n" in note_clean:
+            raise ValueError("Karakter newline tidak diizinkan pada nama reviewer atau catatan.")
+
+        new_status = "APPROVED_FOR_CURATION" if approve else "REJECTED"
+        now_ts = utc_now_iso()
+
+        with self._connect() as conn:
+            if isinstance(domain_or_id, int) or (
+                isinstance(domain_or_id, str) and domain_or_id.strip().isdigit()
+            ):
+                row = conn.execute(
+                    "SELECT * FROM curated_feedback WHERE id = ?",
+                    (int(domain_or_id),),
+                ).fetchone()
+            else:
+                norm = normalize_domain(str(domain_or_id))
+                row = conn.execute(
+                    "SELECT * FROM curated_feedback WHERE domain = ?",
+                    (norm,),
+                ).fetchone()
+
+            if row is None:
+                raise ValueError(f"Entri curated feedback tidak ditemukan: {domain_or_id!r}")
+
+            conn.execute(
+                """
+                UPDATE curated_feedback
+                SET review_status = ?,
+                    reviewer = ?,
+                    note = CASE WHEN ? != '' THEN ? ELSE note END,
+                    reviewed_at = ?
+                WHERE id = ?
+                """,
+                (new_status, rev_clean, note_clean, note_clean, now_ts, int(row["id"])),
+            )
+            updated = conn.execute(
+                "SELECT * FROM curated_feedback WHERE id = ?",
+                (int(row["id"]),),
+            ).fetchone()
+            return dict(updated)
+
+    def get_curated_feedback(self, status: str | None = None) -> list[dict]:
+        """Return staged/reviewed offline feedback items ordered newest first (zero PII)."""
+        with self._connect() as conn:
+            if status and status.upper() != "ALL":
+                rows = conn.execute(
+                    """
+                    SELECT * FROM curated_feedback
+                    WHERE review_status = ?
+                    ORDER BY id DESC
+                    """,
+                    (status.upper(),),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM curated_feedback ORDER BY id DESC"
+                ).fetchall()
+            return [dict(r) for r in rows]
+
+    def export_curated_feedback_csv(self, output_path: str | Path) -> dict:
+        """Export strictly human-approved benign_fp / judol_fn rows to CSV (zero PII, offline-only)."""
+        rows = list(reversed(self.get_curated_feedback()))
+        export_rows: list[dict[str, object]] = []
+        judol_fn_count = 0
+        benign_fp_count = 0
+        skipped_institutional = 0
+        skipped_unapproved = 0
+
+        for row in rows:
+            if row.get("review_status") != "APPROVED_FOR_CURATION":
+                skipped_unapproved += 1
+                continue
+            lbl = str(row.get("feedback_label") or "")
+            gflag = str(row.get("guardrail_flag") or "")
+            if gflag or lbl == "institutional_defaced_subpath":
+                skipped_institutional += 1
+                continue
+            if lbl not in ("benign_fp", "judol_fn"):
+                skipped_unapproved += 1
+                continue
+
+            num_label = 1 if lbl == "judol_fn" else 0
+            if num_label == 1:
+                judol_fn_count += 1
+            else:
+                benign_fp_count += 1
+
+            export_rows.append(
+                {
+                    "fqdn": row["domain"],
+                    "label": num_label,
+                    "feedback_label": lbl,
+                    "source": row["source"],
+                    "reviewer": row["reviewer"],
+                    "reviewed_at": row.get("reviewed_at") or "",
+                }
+            )
+
+        out_file = Path(output_path)
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        with out_file.open("w", encoding="utf-8", newline="") as fh:
+            writer = csv.DictWriter(
+                fh,
+                fieldnames=["fqdn", "label", "feedback_label", "source", "reviewer", "reviewed_at"],
+            )
+            writer.writeheader()
+            writer.writerows(export_rows)
+
+        return {
+            "exported_count": len(export_rows),
+            "judol_fn_count": judol_fn_count,
+            "benign_fp_count": benign_fp_count,
+            "skipped_institutional_count": skipped_institutional,
+            "skipped_unapproved_count": skipped_unapproved,
+            "output_csv": str(out_file),
+        }

@@ -27,6 +27,8 @@ paths:
   benchmark_json: "data/processed/benchmark_results.json"
   benchmark_csv: "data/processed/benchmark_results.csv"
   benchmark_md: "data/processed/benchmark_report.md"
+  weakness_audit_json: "data/processed/weakness_audit.json"
+  curated_feedback_export_csv: "data/processed/curated_feedback_export.csv"
   graph_denoising_json: "data/processed/graph_denoising_summary.json"
   chokepoints_json: "data/processed/chokepoints_summary.json"
   chokepoints_csv: "data/processed/top_chokepoints.csv"
@@ -101,18 +103,28 @@ dns_firewall:
   port: 53
   upstream_dns: "1.1.1.1"
   upstream_dns_fallback: "8.8.8.8"
-  upstream_timeout_sec: 3.0
+  upstream_timeout_sec: 2.0
   backend: "openvino_int8"
   risk_threshold: 0.89
   block_ipv4: "0.0.0.0"
   block_ipv6: "::"
-  block_ttl_sec: 60
+  block_ttl_sec: 5
+  enable_tcp: true
+  enable_doh_canary_block: true
+  doh_canary_domains:
+    - "use-application-dns.net"
+    - "mask.icloud.com"
+    - "mask-h2.icloud.com"
   cache_ttl_sec: 300
   cache_max_size: 4096
   whitelist_sync_interval_sec: 1.0
   enable_response_cache: true
   response_cache_max_size: 4096
   response_cache_max_ttl_sec: 300
+  enable_stale_on_upstream_error: true
+  stale_max_age_sec: 300
+  stale_reply_ttl_sec: 15
+  anonymize_client_ip_in_exports: true
   protected_suffix_threshold: 0.97
   protected_suffixes:
     - "go.id"
@@ -227,6 +239,7 @@ radar_sandbox:
   replay_sample_count: 60
   seen_cache_max_size: 20000
   sandbox_queue_pages_dev_min_score: 0.50
+  sandbox_queue_near_threshold_min_score: 0.70
   playwright_timeout_ms: 15000
   max_redirects: 10
   sandbox_viewport_width: 1280
@@ -237,3 +250,11 @@ radar_sandbox:
   visual_embedding_dim: 128
   visual_similarity_threshold: 0.85
   visual_default_precision: "fp16"
+
+curated_feedback:
+  auto_retrain: false
+  require_human_approval: true
+  block_institutional_as_judol_label: true
+  block_shared_cloud_root_as_label: true
+  anonymize_client_ip_in_exports: true
+  export_csv: "data/processed/curated_feedback_export.csv"

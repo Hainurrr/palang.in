@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "status": "ok",
+  "generated_at": "2026-12-10T17:28:40.866189+00:00",
+  "available_sources": [
+    "dorkly_external_eval.json",
+    "benchmark_results.json"
+  ],
+  "missing_sources": [],
+  "guardrail_policy": {
+    "normal_threshold": 0.89,
+    "protected_suffixes": [
+      "go.id",
+      "ac.id",
+      "mil.id",
+      "sch.id"
+    ],
+    "protected_suffix_threshold": 0.97,
+    "near_threshold_escalation_min_score": 0.7,
+    "allow_live_sandbox": false,
+    "curated_auto_retrain": false,
+    "institutional_policy": "Domain institusi (.go.id/.ac.id/.mil.id/.sch.id) dijaga oleh threshold >= 0.97; kompromi subpath/defacement ditangani lewat Takedown Drafts & kurasi subpath, bukan blokir massal."
+  },
+  "external_dorkly_audit": {
+    "source_files": [
+      "summary.csv"
+    ],
+    "overall_total": 30703,
+    "overall_detected_blocked": 10847,
+    "overall_recall_pct": 35.3288,
+    "strict_unseen_total": 30003,
+    "strict_unseen_detected_blocked": 10198,
+    "strict_unseen_recall_pct": 33.9899,
+    "latency_mean_ms": 0.1893,
+    "latency_p95_ms": 0.242,
+    "throughput_domains_per_sec": 5283.58,
+    "total_false_negatives": 19856,
+    "strict_unseen_false_negatives": 19805,
+    "false_negative_taxonomy": {
+      "clean_brand_or_generic_stealth": {
+        "count": 15423,
+        "strict_unseen_count": 15388,
+        "pct_of_fn": 77.67,
+        "mitigation_layer": "Layer 4 (Playwright Sandbox + Visual Embedding OpenVINO FP16)",
+        "recommended_action": "Inspeksi DOM/redirect CTA dan kemiripan visual screenshot di sandbox terisolasi; lapisan leksikal tidak boleh menebak domain bersih tanpa jejak nama."
+      },
+      "short_label_sld": {
+        "count": 1657,
+        "strict_unseen_count": 1657,
+        "pct_of_fn": 8.35,
+        "mitigation_layer": "Layer 4 (Sandbox + Graph Chokepoints) + Curated HITL",
+        "recommended_action": "Domain <= 6 huruf terlalu ambigu untuk diblokir leksikal; korelasikan tracker_id/livechat_id dan ajukan hanya domain terverifikasi manusia via kurasi offline."
+      },
+      "hyphenated_stealth": {
+        "count": 1605,
+        "strict_unseen_count": 1602,
+        "pct_of_fn": 8.08,
+        "mitigation_layer": "Layer 4 (CertStream Stealth Watch + Playwright Sandbox)",
+        "recommended_action": "Tangkap sinyal kata kunci konten, favicon_mmh3, dan redirect CTA di Sandbox; kumpulkan ke paket bukti Takedown Agent."
+      },
+      "near_threshold_borderline": {
+        "count": 1035,
+        "strict_unseen_count": 1022,
+        "pct_of_fn": 5.21,
+        "mitigation_layer": "Layer 2/4 (CertStream Near-Threshold Escalation [0.70, 0.89))",
+        "recommended_action": "Pertahankan threshold blokir DNS 0.89 untuk mencegah false positive; eskalasikan domain [0.70, 0.89) ke antrean inspeksi Sandbox & Visual AI."
+      },
+      "numeric_only_sld": {
+        "count": 114,
+        "strict_unseen_count": 114,
+        "pct_of_fn": 0.57,
+        "mitigation_layer": "Layer 4 (Sandbox + Redirect Chain Analysis)",
+        "recommended_action": "Hindari blokir domain numerik polos secara membabi buta; konfirmasi muatan judol di Sandbox atau blokir pada pivot infrastruktur backend."
+      },
+      "protected_suffix_defaced": {
+        "count": 22,
+        "strict_unseen_count": 22,
+        "pct_of_fn": 0.11,
+        "mitigation_layer": "Layer 3/4 (Guardrail 0.97 + Content Takedown / CSIRT Notification)",
+        "recommended_action": "WAJIB menjaga guardrail DNS >= 0.97 agar situs resmi pemerintah/kampus/sekolah tidak terblokir massal; tangani via laporan subpath terkurasi ke pengelola instansi/Komdigi."
+      }
+    },
+    "near_threshold_band_0_70_to_0_89": {
+      "overall_count": 1283,
+      "overall_pct": 4.1787,
+      "strict_unseen_count": 1269,
+      "strict_unseen_pct": 4.2296,
+      "potential_escalated_recall_ceiling_pct": 39.51,
+      "strict_unseen_escalated_recall_ceiling_pct": 38.22,
+      "note": "Domain [0.70, 0.89) tidak diblokir otomatis di DNS demi menjaga FPR rendah, melainkan dieskalasikan ke Radar CertStream + Playwright Sandbox."
+    },
+    "institutional_guardrail_separation": {
+      "protected_suffixes": [
+        "go.id",
+        "ac.id",
+        "mil.id",
+        "sch.id"
+      ],
+      "threshold": 0.97,
+      "total_domains": 22,
+      "dns_blocked_count": 0,
+      "missed_allowed": 22,
+      "by_suffix": {
+        "ac.id": {
+          "total": 5,
+          "detected_blocked": 0,
+          "missed_allowed": 5,
+          "whitelisted": 0,
+          "detection_rate_recall": 0.0,
+          "detection_rate_pct": 0.0
+        },
+        "go.id": {
+          "total": 2,
+          "detected_blocked": 0,
+          "missed_allowed": 2,
+          "whitelisted": 0,
+          "detection_rate_recall": 0.0,
+          "detection_rate_pct": 0.0
+        },
+        "sch.id": {
+          "total": 15,
+          "detected_blocked": 0,
+          "missed_allowed": 15,
+          "whitelisted": 0,
+          "detection_rate_recall": 0.0,
+          "detection_rate_pct": 0.0
+        }
+      },
+      "recommended_action": "KEEP_DNS_GUARDRAIL_0.97_AND_REMEDIATE_AT_CONTENT_TAKEDOWN_LAYER",
+      "rationale": "Domain resmi pemerintah/pendidikan yang disusupi (subpath/defacement) tidak boleh diturunkan threshold-nya atau masuk dataset latih negatif/positif secara otomatis karena berisiko memutus layanan publik sah di level DNS.",
+      "safe_institutional_examples": [
+        {
+          "domain": "stitalyaqin.ac.id",
+          "suffix": "ac.id",
+          "risk_score": 0.00067,
+          "threshold": 0.97,
+          "pattern_category": "protected_suffix_defaced",
+          "is_strict_unseen": true
+        }
+      ]
+    },
+    "safe_fn_examples": [
+      {
+        "domain": "diggytracker.net",
+        "suffix": "net",
+        "risk_score": 7.4e-05,
+        "threshold": 0.89,
+        "pattern_category": "clean_brand_or_generic_stealth",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "replica-watches-shopping.com",
+        "suffix": "com",
+        "risk_score": 0.000241,
+        "threshold": 0.89,
+        "pattern_category": "hyphenated_stealth",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "soto88.name",
+        "suffix": "name",
+        "risk_score": 0.889942,
+        "threshold": 0.89,
+        "pattern_category": "near_threshold_borderline",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "3600.ws",
+        "suffix": "ws",
+        "risk_score": 0.000511,
+        "threshold": 0.89,
+        "pattern_category": "numeric_only_sld",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "tokygo.net",
+        "suffix": "net",
+        "risk_score": 0.000168,
+        "threshold": 0.89,
+        "pattern_category": "short_label_sld",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "enablinginnovation.at",
+        "suffix": "at",
+        "risk_score": 0.000145,
+        "threshold": 0.89,
+        "pattern_category": "clean_brand_or_generic_stealth",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "mtv-wassel.de",
+        "suffix": "de",
+        "risk_score": 0.000256,
+        "threshold": 0.89,
+        "pattern_category": "hyphenated_stealth",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "yy123i.com",
+        "suffix": "com",
+        "risk_score": 0.889685,
+        "threshold": 0.89,
+        "pattern_category": "near_threshold_borderline",
+        "is_strict_unseen": true
+      },
+      {
+        "domain": "31900.net",
+        "suffix": "net",
+        "risk_score": 0.000614,
+        "threshold": 0.89,
+        "pattern_category": "numeric_only_sld",
+        "is_strict_unseen": true
+      }
+    ]
+  },
+  "local_heldout_audit": {
+    "calibrated_threshold": 0.89,
+    "protected_suffix_threshold": 0.97,
+    "test_rows": 29072,
+    "test_pages_dev_rows": 4547,
+    "latency_mean_ms": 0.2288,
+    "latency_p95_ms": 0.3725,
+    "disk_size_kb": 325.9,
+    "overall": {
+      "threshold": 0.89,
+      "accuracy": 0.978054,
+      "precision": 0.992355,
+      "recall": 0.96195,
+      "f1": 0.976916,
+      "fpr": 0.006916,
+      "fnr": 0.03805,
+      "roc_auc": 0.994053,
+      "pr_auc": 0.995108,
+      "tp": 13500,
+      "fp": 104,
+      "tn": 14934,
+      "fn": 534,
+      "support_pos": 14034,
+      "support_neg": 15038,
+      "total": 29072
+    },
+    "pages_dev": {
+      "threshold": 0.89,
+      "accuracy": 0.989224,
+      "precision": 0.999313,
+      "recall": 0.989574,
+      "f1": 0.99442,
+      "fpr": 0.022222,
+      "fnr": 0.010426,
+      "roc_auc": 0.997478,
+      "pr_auc": 0.999923,
+      "tp": 4366,
+      "fp": 3,
+      "tn": 132,
+      "fn": 46,
+      "support_pos": 4412,
+      "support_neg": 135,
+      "total": 4547
+    },
+    "tranco_only": {
+      "threshold": 0.89,
+      "accuracy": 0.993223,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.006777,
+      "fnr": 0.0,
+      "roc_auc": null,
+      "pr_auc": null,
+      "tp": 0,
+      "fp": 101,
+      "tn": 14802,
+      "fn": 0,
+      "support_pos": 0,
+      "support_neg": 14903,
+      "total": 14903
+    },
+    "pages_dev_fp_count": 3,
+    "pages_dev_fn_count": 46,
+    "pages_dev_fn_sample_pattern_breakdown": {
+      "hyphenated_stealth": 9,
+      "clean_brand_or_generic_stealth": 9,
+      "short_label_sld": 2
+    },
+    "tranco_fp_count": 101,
+    "tranco_top_10k_fp_count": 1,
+    "pages_dev_near_threshold_scan": {
+      "scanned": true,
+      "positive_total": 4412,
+      "blocked_or_ge_0_89": 4366,
+      "near_threshold_0_70_to_0_89": 10,
+      "below_0_70": 36,
+      "near_threshold_examples": [
+        {
+          "domain": "kolam138.pages.dev",
+          "risk_score": 0.884407,
+          "threshold": 0.89
+        },
+        {
+          "domain": "linkwla-26.pages.dev",
+          "risk_score": 0.806642,
+          "threshold": 0.89
+        },
+        {
+          "domain": "wwwufathai9com.pages.dev",
+          "risk_score": 0.83171,
+          "threshold": 0.89
+        },
+        {
+          "domain": "keratonbandotxninbu.pages.dev",
+          "risk_score": 0.86402,
+          "threshold": 0.89
+        },
+        {
+          "domain": "kampungpanjut.pages.dev",
+          "risk_score": 0.836369,
+          "threshold": 0.89
+        }
+      ]
+    },
+    "pages_dev_near_threshold_count": 10
+  },
+  "recommended_mitigation_matrix": [
+    {
+      "weakness": "Stealth Clean/Brand/Hyphenated Domains (tanpa token judol di nama)",
+      "observed_external_fn": 17028,
+      "target_layer": "Playwright Sandbox + Visual Embedding OpenVINO FP16 + Chokepoint Mapper",
+      "responsible_ai_control": "ALLOW_LIVE_SANDBOX=false default + bukti hash SHA-256 terisolasi"
+    },
+    {
+      "weakness": "Near-Threshold Borderline ([0.70, 0.89))",
+      "observed_external_fn": 1283,
+      "target_layer": "CertStream near_threshold_escalation -> Sandbox -> Takedown Review",
+      "responsible_ai_control": "Threshold blokir DNS 0.89 dipertahankan agar FPR tetap rendah"
+    },
+    {
+      "weakness": "Compromised/Defaced Institutional Subpaths (.go.id/.ac.id/.sch.id/.mil.id)",
+      "observed_external_fn": 22,
+      "target_layer": "DNS Guardrail 0.97 + Takedown Drafts (Komdigi/CSIRT)",
+      "responsible_ai_control": "Guardrail memblokir pelabelan massal institusi sebagai domain judol penuh"
+    },
+    {
+      "weakness": "Short/Numeric SLD Ambiguous Domains (<= 6 chars / digits)",
+      "observed_external_fn": 1771,
+      "target_layer": "Curated Offline HITL Feedback + Takedown Drafts",
+      "responsible_ai_control": "Wajib persetujuan reviewer manusia sebelum ekspor kurasi offline"
+    }
+  ],
+  "output_json": "D:\\palang-in\\data\\processed\\weakness_audit.json"
+}

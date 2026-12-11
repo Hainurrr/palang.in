@@ -140,34 +140,42 @@ def test_streamlit_dashboard_all_7_tabs_apptest() -> None:
     at.run()
     assert not at.exception, f"Streamlit AppTest failed with exceptions: {at.exception}"
 
-    tab_labels = [t.label for t in at.tabs]
+    op_tabs = [t.label for t in at.tabs]
     for expected in (
-        "🛡️ Live Firewall & Log",
-        "✅ Whitelist (Human-in-the-Loop)",
-        "⚡ Benchmark OpenVINO",
-        "🕸️ Syndicate Chokepoints",
-        "📨 Takedown Drafts",
-        "📡 Radar, Sandbox & Visual AI",
-        "📡 Panduan Router DNS",
+        "Live Firewall & Log",
+        "Whitelist (Human-in-the-Loop)",
+        "Panduan Router DNS",
     ):
-        assert expected in tab_labels, f"Missing expected tab: {expected}"
+        assert expected in op_tabs, f"Missing expected operational tab: {expected}"
 
-    for sub_expected in (
-        "🛰️ CertStream Radar",
-        "🧪 Playwright Sandbox",
-        "👁️ Visual AI (OpenVINO)",
+    at.radio(key="palang_work_mode").set_value("Intelijen & Investigasi").run()
+    assert not at.exception, f"Intel mode failed: {at.exception}"
+
+    intel_tabs = [t.label for t in at.tabs]
+    for expected in (
+        "Radar, Sandbox & Visual AI",
+        "Syndicate Chokepoints",
+        "Takedown Drafts",
+        "Benchmark, Kurasi & Demo",
     ):
-        assert sub_expected in tab_labels, f"Missing expected nested sub-tab: {sub_expected}"
+        assert expected in intel_tabs, f"Missing expected intel tab: {expected}"
 
-    all_text = "\n".join(
-        [
-            *(m.value for m in at.markdown),
-            *(s.value for s in at.subheader),
-            *(i.value for i in at.info),
-        ]
-    )
-    assert "Radar CertStream, Playwright Sandbox & Visual AI OpenVINO" in all_text
-    assert "Antrean Domain Prioritas ke Playwright Sandbox" in all_text
-    assert "Komparator Screenshot Polimorfik Side-by-Side" in all_text
-    assert "Klaster Visual Polimorfik Terdeteksi" in all_text
-    assert len(at.get("plotly_chart")) >= 4
+    # Default sub-view: CertStream Radar
+    cs_text = "\n".join([*(m.value for m in at.markdown), *(s.value for s in at.subheader)])
+    assert "Radar CertStream, Playwright Sandbox & Visual AI OpenVINO" in cs_text
+    assert "Antrean Domain Prioritas ke Playwright Sandbox" in cs_text
+    charts_count = len(at.get("plotly_chart"))
+
+    # Switch to Playwright Sandbox sub-view
+    at.radio(key="rs_sub_view").set_value("Playwright Sandbox").run()
+    assert not at.exception, f"Playwright Sandbox view failed: {at.exception}"
+    sb_labels = [sb.label for sb in at.selectbox]
+    assert "Inspeksi Hasil Sandbox Domain" in sb_labels
+
+    # Switch to Visual AI sub-view
+    at.radio(key="rs_sub_view").set_value("Visual AI (OpenVINO)").run()
+    assert not at.exception, f"Visual AI view failed: {at.exception}"
+    vis_text = "\n".join([*(m.value for m in at.markdown), *(s.value for s in at.subheader)])
+    assert "Komparator Screenshot Polimorfik Side-by-Side" in vis_text
+    assert "Klaster Visual Polimorfik Terdeteksi" in vis_text
+    assert (charts_count + len(at.get("plotly_chart"))) >= 6

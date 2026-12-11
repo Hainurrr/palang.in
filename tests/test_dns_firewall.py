@@ -487,3 +487,28 @@ def test_filter_unwhitelisted_blocked(tmp_path: Path) -> None:
     ]
     filtered = filter_unwhitelisted_blocked(blocked_rows, db, limit=6)
     assert [r["normalized_domain"] for r in filtered] == ["slot88.pages.dev", "togel99.fun"]
+
+
+def test_top_blocked_excludes_whitelisted_and_delete_domain_logs(tmp_path: Path) -> None:
+    db = FirewallDB(tmp_path / "top_blocked_cleanup.db")
+    db.log_dns_query("127.0.0.1", "porto.example.dev", "porto.example.dev", "A", "BLOCKED", "MODEL_SCORE", 0.94, 0.89, False, False, 1.0, 2.0, "0.0.0.0")
+    db.log_dns_query("127.0.0.1", "porto.example.dev", "porto.example.dev", "A", "BLOCKED", "MODEL_SCORE", 0.94, 0.89, False, False, 1.0, 2.0, "0.0.0.0")
+    db.log_dns_query("127.0.0.1", "porto.example.dev", "porto.example.dev", "A", "WHITELISTED", "WHITELIST_MATCH", 0.0, 0.89, False, False, 0.1, 1.0, "1.2.3.4")
+    db.log_dns_query("127.0.0.1", "sub.safeorg.com", "sub.safeorg.com", "A", "BLOCKED", "MODEL_SCORE", 0.92, 0.89, False, False, 1.0, 2.0, "0.0.0.0")
+    db.log_dns_query("127.0.0.1", "slot99.pages.dev", "slot99.pages.dev", "A", "BLOCKED", "MODEL_SCORE", 0.99, 0.89, True, False, 1.0, 2.0, "0.0.0.0")
+
+    db.add_whitelist("porto.example.dev", match_subdomains=True, source="dashboard_1click")
+    db.add_whitelist("safeorg.com", match_subdomains=True, source="manual")
+
+    top_filtered = db.get_top_blocked_domains(limit=10, exclude_whitelisted=True)
+    assert [r["normalized_domain"] for r in top_filtered] == ["slot99.pages.dev"]
+
+    top_raw = db.get_top_blocked_domains(limit=10, exclude_whitelisted=False)
+    assert [r["normalized_domain"] for r in top_raw] == ["porto.example.dev", "slot99.pages.dev", "sub.safeorg.com"]
+
+    removed = db.delete_dns_logs_for_domain("porto.example.dev", action="BLOCKED")
+    assert removed == 2
+    remaining_porto = db.get_recent_logs(limit=20, search="porto.example.dev")
+    assert len(remaining_porto) == 1
+    assert remaining_porto[0]["action"] == "WHITELISTED"
+    assert [r["normalized_domain"] for r in db.get_top_blocked_domains(limit=10, exclude_whitelisted=False)] == ["slot99.pages.dev", "sub.safeorg.com"]

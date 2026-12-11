@@ -1,12 +1,9 @@
 @echo off
 setlocal
-set "SCRIPT_DIR=%~dp0"
-for %%I in ("%SCRIPT_DIR%..") do set "PROJECT_ROOT=%%~fI"
-cd /d "%PROJECT_ROOT%"
+cd /d "%~dp0.."
 
-if exist ".venv\Scripts\activate.bat" (
-    call ".venv\Scripts\activate.bat"
-)
+set "PY_EXE=python"
+if exist ".venv\Scripts\python.exe" set "PY_EXE=.venv\Scripts\python.exe"
 
 if defined INTEL_OPENVINO_DIR (
     if exist "%INTEL_OPENVINO_DIR%\setupvars.bat" (
@@ -14,7 +11,9 @@ if defined INTEL_OPENVINO_DIR (
     )
 )
 
-echo [PALANG.IN] Memulai Local AI-DNS Firewall (Port 53 memerlukan hak Administrator).
+echo [PALANG.IN] Working Dir : %CD%
+echo [PALANG.IN] Python      : %PY_EXE%
+echo [PALANG.IN] Memulai Local AI-DNS Firewall (Port 53 UDP+TCP memerlukan hak Administrator).
 echo [PALANG.IN] Untuk uji lokal non-Admin, tambahkan: --port 5353
-python -m src.dns_firewall.dns_server %*
+"%PY_EXE%" -m src.dns_firewall.dns_server %*
 endlocal

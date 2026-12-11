@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "status": "ok",
+  "generated_at": "2026-12-10T16:57:33.912703+00:00",
+  "evaluation_mode": "external_holdout_zero_day_no_retrain",
+  "model_config": {
+    "backend": "openvino_int8",
+    "device": "CPU",
+    "normal_threshold": 0.89,
+    "protected_suffixes": [
+      "sch.id",
+      "mil.id",
+      "go.id",
+      "ac.id"
+    ],
+    "protected_suffix_threshold": 0.97,
+    "static_whitelist_count": 21
+  },
+  "dorkly_ingestion": {
+    "dorkly_dir": "D:\\palang-in\\data\\external\\dorkly",
+    "source_files": [
+      "summary.csv"
+    ],
+    "raw_records": 52151,
+    "filtered_out_non_judol": 21448,
+    "invalid_entries": 0,
+    "duplicate_entries": 0,
+    "unique_valid_domains": 30703,
+    "snapshot_metadata": {
+      "schema_version": 1,
+      "generated_at": "2026-11-29T20:34:20+00:00",
+      "totals": {
+        "input": 52151,
+        "judol": 30703,
+        "dead": 4713,
+        "parked": 450,
+        "blocked": 1133,
+        "non_judol": 11194,
+        "low_content": 3954,
+        "error": 4
+      },
+      "counts": {
+        "domains": 30703,
+        "rejected": 21448
+      }
+    }
+  },
+  "dataset_counts": {
+    "total_unique_valid": 30703,
+    "overlap_train_count": 518,
+    "overlap_train_val_count": 602,
+    "overlap_all_local_count": 700,
+    "overlap_all_local_pct": 2.2799,
+    "strict_unseen_count": 30003,
+    "strict_unseen_pct": 97.7201,
+    "loaded_local_sources": [
+      "data/processed/train.csv",
+      "data/processed/val.csv",
+      "data/processed/test.csv",
+      "data/raw/domains.csv"
+    ]
+  },
+  "overall_metrics": {
+    "total": 30703,
+    "detected_blocked": 10847,
+    "missed_allowed": 19856,
+    "whitelisted": 0,
+    "detection_rate_recall": 0.353288,
+    "detection_rate_pct": 35.3288
+  },
+  "strict_unseen_metrics": {
+    "total": 30003,
+    "detected_blocked": 10198,
+    "missed_allowed": 19805,
+    "whitelisted": 0,
+    "detection_rate_recall": 0.339899,
+    "detection_rate_pct": 33.9899,
+    "unseen_vs_train_val_metrics": {
+      "total": 30101,
+      "detected_blocked": 10284,
+      "missed_allowed": 19817,
+      "whitelisted": 0,
+      "detection_rate_recall": 0.34165,
+      "detection_rate_pct": 34.165
+    }
+  },
+  "protected_suffix_metrics": {
+    "total": 22,
+    "detected_blocked": 0,
+    "missed_allowed": 22,
+    "whitelisted": 0,
+    "detection_rate_recall": 0.0,
+    "detection_rate_pct": 0.0,
+    "protected_suffixes": [
+      "ac.id",
+      "go.id",
+      "mil.id",
+      "sch.id"
+    ],
+    "threshold": 0.97,
+    "by_suffix": {
+      "ac.id": {
+        "total": 5,
+        "detected_blocked": 0,
+        "missed_allowed": 5,
+        "whitelisted": 0,
+        "detection_rate_recall": 0.0,
+        "detection_rate_pct": 0.0
+      },
+      "go.id": {
+        "total": 2,
+        "detected_blocked": 0,
+        "missed_allowed": 2,
+        "whitelisted": 0,
+        "detection_rate_recall": 0.0,
+        "detection_rate_pct": 0.0
+      },
+      "sch.id": {
+        "total": 15,
+        "detected_blocked": 0,
+        "missed_allowed": 15,
+        "whitelisted": 0,
+        "detection_rate_recall": 0.0,
+        "detection_rate_pct": 0.0
+      }
+    }
+  },
+  "pages_dev_metrics": {
+    "total": 0,
+    "detected_blocked": 0,
+    "missed_allowed": 0,
+    "whitelisted": 0,
+    "detection_rate_recall": 0.0,
+    "detection_rate_pct": 0.0,
+    "strict_unseen_total": 0,
+    "strict_unseen_detected": 0,
+    "strict_unseen_detection_rate_pct": 0.0
+  },
+  "top_suffix_breakdown": [
+    {
+      "suffix": "com",
+      "total": 17826,
+      "detected_blocked": 5131,
+      "detection_rate_pct": 28.7838,
+      "strict_unseen_total": 17452,
+      "strict_unseen_detected": 4800,
+      "strict_unseen_detection_rate_pct": 27.504
+    },
+    {
+      "suffix": "org",
+      "total": 3175,
+      "detected_blocked": 997,
+      "detection_rate_pct": 31.4016,
+      "strict_unseen_total": 3144,
+      "strict_unseen_detected": 967,
+      "strict_unseen_detection_rate_pct": 30.757
+    },
+    {
+      "suffix": "net",
+      "total": 2040,
+      "detected_blocked": 799,
+      "detection_rate_pct": 39.1667,
+      "strict_unseen_total": 1991,
+      "strict_unseen_detected": 750,
+      "strict_unseen_detection_rate_pct": 37.6695
+    },
+    {
+      "suffix": "co.uk",
+      "total": 531,
+      "detected_blocked": 63,
+      "detection_rate_pct": 11.8644,
+      "strict_unseen_total": 531,
+      "strict_unseen_detected": 63,
+      "strict_unseen_detection_rate_pct": 11.8644
+    },
+    {
+      "suffix": "xyz",
+      "total": 524,
+      "detected_blocked": 369,
+      "detection_rate_pct": 70.4198,
+      "strict_unseen_total": 502,
+      "strict_unseen_detected": 347,
+      "strict_unseen_detection_rate_pct": 69.1235
+    },
+    {
+      "suffix": "site",
+      "total": 387,
+      "detected_blocked": 293,
+      "detection_rate_pct": 75.7106,
+      "strict_unseen_total": 365,
+      "strict_unseen_detected": 272,
+      "strict_unseen_detection_rate_pct": 74.5205
+    },
+    {
+      "suffix": "info",
+      "total": 361,
+      "detected_blocked": 115,
+      "detection_rate_pct": 31.856,
+      "strict_unseen_total": 352,
+      "strict_unseen_detected": 106,
+      "strict_unseen_detection_rate_pct": 30.1136
+    },
+    {
+      "suffix": "online",
+      "total": 356,
+      "detected_blocked": 236,
+      "detection_rate_pct": 66.2921,
+      "strict_unseen_total": 334,
+      "strict_unseen_detected": 214,
+      "strict_unseen_detection_rate_pct": 64.0719
+    },
+    {
+      "suffix": "id",
+      "total": 335,
+      "detected_blocked": 62,
+      "detection_rate_pct": 18.5075,
+      "strict_unseen_total": 335,
+      "strict_unseen_detected": 62,
+      "strict_unseen_detection_rate_pct": 18.5075
+    },
+    {
+      "suffix": "co",
+      "total": 257,
+      "detected_blocked": 129,
+      "detection_rate_pct": 50.1946,
+      "strict_unseen_total": 251,
+      "strict_unseen_detected": 123,
+      "strict_unseen_detection_rate_pct": 49.004
+    }
+  ],
+  "latency_ms": {
+    "inferred_count": 30703,
+    "mean_ms": 0.1893,
+    "p50_ms": 0.1821,
+    "p95_ms": 0.242,
+    "p99_ms": 0.3056,
+    "min_ms": 0.1478,
+    "max_ms": 26.7835,
+    "total_inference_sec": 5.811,
+    "throughput_domains_per_sec": 5283.58,
+    "wall_clock_eval_sec": 6.52
+  },
+  "risk_score_distribution": {
+    "overall": {
+      "bins": [
+        {
+          "range": "[0.00, 0.10)",
+          "count": 14067,
+          "pct": 45.8164
+        },
+        {
+          "range": "[0.10, 0.30)",
+          "count": 2491,
+          "pct": 8.1132
+        },
+        {
+          "range": "[0.30, 0.50)",
+          "count": 1082,
+          "pct": 3.5241
+        },
+        {
+          "range": "[0.50, 0.70)",
+          "count": 929,
+          "pct": 3.0258
+        },
+        {
+          "range": "[0.70, 0.89)",
+          "count": 1283,
+          "pct": 4.1787
+        },
+        {
+          "range": "[0.89, 0.97)",
+          "count": 2444,
+          "pct": 7.9601
+        },
+        {
+          "range": "[0.97, 1.00]",
+          "count": 8407,
+          "pct": 27.3817
+        }
+      ],
+      "quantiles": {
+        "min": 7.4e-05,
+        "p10": 0.003112,
+        "p25": 0.011362,
+        "p50": 0.170124,
+        "p75": 0.978289,
+        "p90": 0.996478,
+        "max": 0.999968,
+        "mean": 0.435894
+      }
+    },
+    "strict_unseen": {
+      "bins": [
+        {
+          "range": "[0.00, 0.10)",
+          "count": 14048,
+          "pct": 46.822
+        },
+        {
+          "range": "[0.10, 0.30)",
+          "count": 2481,
+          "pct": 8.2692
+        },
+        {
+          "range": "[0.30, 0.50)",
+          "count": 1076,
+          "pct": 3.5863
+        },
+        {
+          "range": "[0.50, 0.70)",
+          "count": 927,
+          "pct": 3.0897
+        },
+        {
+          "range": "[0.70, 0.89)",
+          "count": 1269,
+          "pct": 4.2296
+        },
+        {
+          "range": "[0.89, 0.97)",
+          "count": 2392,
+          "pct": 7.9725
+        },
+        {
+          "range": "[0.97, 1.00]",
+          "count": 7810,
+          "pct": 26.0307
+        }
+      ],
+      "quantiles": {
+        "min": 7.4e-05,
+        "p10": 0.003049,
+        "p25": 0.01087,
+        "p50": 0.147542,
+        "p75": 0.973796,
+        "p90": 0.996088,
+        "max": 0.999962,
+        "mean": 0.424067
+      }
+    }
+  },
+  "false_negative_analysis": {
+    "total_false_negatives": 19856,
+    "strict_unseen_false_negatives": 19805,
+    "fn_pattern_breakdown": {
+      "clean_brand_or_generic_stealth": 15423,
+      "short_label_sld": 1657,
+      "hyphenated_stealth": 1605,
+      "near_threshold_borderline": 1035,
+      "numeric_only_sld": 114,
+      "protected_suffix_defaced": 22
+    },
+    "strict_unseen_fn_pattern_breakdown": {
+      "clean_brand_or_generic_stealth": 15388,
+      "short_label_sld": 1657,
+      "hyphenated_stealth": 1602,
+      "near_threshold_borderline": 1022,
+      "numeric_only_sld": 114,
+      "protected_suffix_defaced": 22
+    },
+    "sample_false_negatives": [
+      {
+        "domain": "diggytracker.net",
+        "suffix": "net",
+        "risk_score": 7.4e-05,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "clean_brand_or_generic_stealth",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.5466,
+        "dorkly_title": "Calculating Infinity"
+      },
+      {
+        "domain": "replica-watches-shopping.com",
+        "suffix": "com",
+        "risk_score": 0.000241,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "hyphenated_stealth",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.4978,
+        "dorkly_title": "Slot Gacor Tanpa Ampun - Jackpot Besar Terus Mengalir"
+      },
+      {
+        "domain": "soto88.name",
+        "suffix": "name",
+        "risk_score": 0.889942,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "near_threshold_borderline",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.6063,
+        "dorkly_title": "SOTO88: Gerbang Utama Hiburan Digital & Platform Terpercaya 2026"
+      },
+      {
+        "domain": "3600.ws",
+        "suffix": "ws",
+        "risk_score": 0.000511,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "numeric_only_sld",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.4817,
+        "dorkly_title": "3600 - Poker Online Dan Bola Sepak, Casino Live Malaysia"
+      },
+      {
+        "domain": "stitalyaqin.ac.id",
+        "suffix": "ac.id",
+        "risk_score": 0.00067,
+        "threshold": 0.97,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "protected_suffix_defaced",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.4952,
+        "dorkly_title": "Home -"
+      },
+      {
+        "domain": "tokygo.net",
+        "suffix": "net",
+        "risk_score": 0.000168,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "short_label_sld",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.6054,
+        "dorkly_title": "Tokygo – Sushi & Japanese Food - Nikmati sushi segar, ramen hangat, dan hidangan"
+      },
+      {
+        "domain": "enablinginnovation.at",
+        "suffix": "at",
+        "risk_score": 0.000145,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "clean_brand_or_generic_stealth",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.6226,
+        "dorkly_title": "VEGAS123 𖤐 Situs Slot Jackpot Gacor Hari Ini Server Thailand Provider Slot88 & S"
+      },
+      {
+        "domain": "mtv-wassel.de",
+        "suffix": "de",
+        "risk_score": 0.000256,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "hyphenated_stealth",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.4846,
+        "dorkly_title": "MTV-Wassel"
+      },
+      {
+        "domain": "yy123i.com",
+        "suffix": "com",
+        "risk_score": 0.889685,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "near_threshold_borderline",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.5049,
+        "dorkly_title": "yy123 - Pengalaman Terbaik dalam Dunia Game Online"
+      },
+      {
+        "domain": "31900.net",
+        "suffix": "net",
+        "risk_score": 0.000614,
+        "threshold": 0.89,
+        "action": "ALLOWED",
+        "reason": "openvino_safe",
+        "pattern_category": "numeric_only_sld",
+        "is_strict_unseen": true,
+        "dorkly_score": 0.5441,
+        "dorkly_title": "31900 - Laman Pertaruhan Malaysia, Tembak Ikan Dan 4D"
+      }
+    ]
+  },
+  "output_json": "D:\\palang-in\\data\\processed\\dorkly_external_eval.json"
+}

@@ -275,24 +275,35 @@ def test_streamlit_dashboard_headless_apptest() -> None:
     at.run()
     assert not at.exception, f"Streamlit AppTest failed with exceptions: {at.exception}"
 
-    tab_labels = [t.label for t in at.tabs]
+    op_tabs = [t.label for t in at.tabs]
     for expected in (
-        "🛡️ Live Firewall & Log",
-        "✅ Whitelist (Human-in-the-Loop)",
-        "⚡ Benchmark OpenVINO",
-        "🕸️ Syndicate Chokepoints",
-        "📨 Takedown Drafts",
-        "📡 Panduan Router DNS",
+        "Live Firewall & Log",
+        "Whitelist (Human-in-the-Loop)",
+        "Panduan Router DNS",
     ):
-        assert expected in tab_labels, f"Missing expected tab: {expected}"
+        assert expected in op_tabs, f"Missing expected operational tab: {expected}"
+
+    at.radio(key="palang_work_mode").set_value("Intelijen & Investigasi").run()
+    assert not at.exception, f"Intel mode AppTest failed: {at.exception}"
+
+    intel_tabs = [t.label for t in at.tabs]
+    for expected in (
+        "Radar, Sandbox & Visual AI",
+        "Syndicate Chokepoints",
+        "Takedown Drafts",
+        "Benchmark, Kurasi & Demo",
+    ):
+        assert expected in intel_tabs, f"Missing expected intel tab: {expected}"
 
     all_text = "\n".join(
         [
             *(m.value for m in at.markdown),
             *(s.value for s in at.subheader),
             *(i.value for i in at.info),
+            *(c.value for c in at.caption),
         ]
     )
     assert "Pemetaan Titik Cekik Bandar" in all_text
     assert "Draf Bukti Siap Tinjau Manusia" in all_text
     assert "Kontrol Human-in-the-Loop Ketat Aktif" in all_text
+    assert "Prasyarat HITL:" in all_text or "Total Draf" in all_text

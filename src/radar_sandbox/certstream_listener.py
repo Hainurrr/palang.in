@@ -195,11 +195,13 @@ class CertStreamRadar:
         classifier: DomainClassifierClient,
         seen_max_size: int = 20000,
         sandbox_queue_pages_dev_min_score: float = 0.50,
+        sandbox_queue_near_threshold_min_score: float = 0.70,
         source_mode: str = "replay",
     ) -> None:
         self.classifier = classifier
         self.seen_max_size = max(10, int(seen_max_size))
         self.sandbox_queue_pages_dev_min_score = float(sandbox_queue_pages_dev_min_score)
+        self.sandbox_queue_near_threshold_min_score = float(sandbox_queue_near_threshold_min_score)
         self.source_mode = str(source_mode)
 
         self._seen: OrderedDict[str, float] = OrderedDict()
@@ -260,6 +262,12 @@ class CertStreamRadar:
             ):
                 queue_for_sandbox = True
                 queue_reason = "pages_dev_stealth_watch"
+            elif (
+                not res.whitelisted
+                and res.risk_score >= self.sandbox_queue_near_threshold_min_score
+            ):
+                queue_for_sandbox = True
+                queue_reason = "near_threshold_escalation"
 
             gt_val: int | None = None
             if ground_truth_map is not None and dom in ground_truth_map:
@@ -510,6 +518,9 @@ def run_replay(
         sandbox_queue_pages_dev_min_score=float(
             radar_cfg.get("sandbox_queue_pages_dev_min_score", 0.50)
         ),
+        sandbox_queue_near_threshold_min_score=float(
+            radar_cfg.get("sandbox_queue_near_threshold_min_score", 0.70)
+        ),
         source_mode="replay",
     )
 
@@ -560,6 +571,9 @@ def run_live(
         seen_max_size=int(radar_cfg.get("seen_cache_max_size", 20000)),
         sandbox_queue_pages_dev_min_score=float(
             radar_cfg.get("sandbox_queue_pages_dev_min_score", 0.50)
+        ),
+        sandbox_queue_near_threshold_min_score=float(
+            radar_cfg.get("sandbox_queue_near_threshold_min_score", 0.70)
         ),
         source_mode="live",
     )

@@ -29,7 +29,14 @@ data/db/*.sqlite3
 *.log
 data/raw/tranco_top1m.csv
 
+# External evaluation datasets (never commit raw bucket snapshots)
+data/external/
+
 # Jupyter & IDE
 .ipynb_checkpoints/
 .vscode/
 .idea/
+
+# Local agent & design review artifacts
+.gemini/
+.impeccable/

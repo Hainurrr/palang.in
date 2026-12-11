@@ -1,14 +1,13 @@
 @echo off
 setlocal
-set "SCRIPT_DIR=%~dp0"
-for %%I in ("%SCRIPT_DIR%..") do set "PROJECT_ROOT=%%~fI"
-cd /d "%PROJECT_ROOT%"
+cd /d "%~dp0.."
 
-if exist ".venv\Scripts\activate.bat" (
-    call ".venv\Scripts\activate.bat"
-)
+set "PY_EXE=python"
+if exist ".venv\Scripts\python.exe" set "PY_EXE=.venv\Scripts\python.exe"
 
 if not defined STREAMLIT_PORT set "STREAMLIT_PORT=8501"
+echo [PALANG.IN] Working Dir : %CD%
+echo [PALANG.IN] Python      : %PY_EXE%
 echo [PALANG.IN] Membuka Admin Dashboard pada http://localhost:%STREAMLIT_PORT%
-python -m streamlit run src/dashboard/app.py --server.port %STREAMLIT_PORT% %*
+"%PY_EXE%" -m streamlit run src/dashboard/app.py --server.port %STREAMLIT_PORT% %*
 endlocal
