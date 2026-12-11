@@ -1,4 +1,4 @@
-# PALANG.IN — Benchmark Report (CPU Inference & Pages.dev Evaluation)
+# PALANG.IN: Benchmark Report (CPU Inference & Pages.dev Evaluation)
 
 - **Generated:** `2026-12-07T10:17:39Z`
 - **Device:** `CPU` (Logical Cores: `20`, OpenVINO `2026.4.0-22959-99c81491cc3-releases/2026/4`)
@@ -35,7 +35,7 @@
 | `openvino_int8` | `non_pages_dev` | 0.9760 | 0.9891 | 0.9493 | 0.9688 | 0.0068 | 0.9920 |
 | `openvino_int8` | `tranco_only` | 0.9932 | 0.0000 | 0.0000 | 0.0000 | 0.0068 | N/A |
 
-## 3. Sanity Probe — Held-Out Test Split (openvino_int8)
+## 3. Sanity Probe: Held-Out Test Split (openvino_int8)
 
 | Domain | Group | Source | Label | Risk Score | Blocked (`0.50`) | Blocked (`cal`) |
 | :--- | :--- | :--- | :---: | ---: | :---: | :---: |
@@ -52,7 +52,7 @@
 | `maya-brn303.pages.dev` | `judol_pages_dev` | `judol_domains` | 1 | 0.9972 | True | True |
 | `thailandslotdepositdana.pages.dev` | `judol_pages_dev` | `judol_domains` | 1 | 0.9981 | True | True |
 
-## 4. Error Analysis — Subset `pages.dev` (openvino_int8, thr=0.89)
+## 4. Error Analysis: Subset `pages.dev` (openvino_int8, thr=0.89)
 
 - **False Positives:** `3` / `135`
 - **False Negatives:** `46` / `4412`

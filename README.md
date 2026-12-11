@@ -9,12 +9,12 @@
 
 ---
 
-## Arsitektur & Status Implementasi (100% Lengkap — Fase 1 s.d. Fase 4)
+## Arsitektur & Status Implementasi (100% Lengkap, Fase 1 s.d. Fase 4)
 
 - **Fase 1 (Selesai):** Kurasi dataset negatif (`tranco_top100k.csv`, `legitimate_pages_dev.csv`), *anti-leakage split*, pelatihan Character-level 1D-CNN, konversi ONNX & Intel OpenVINO IR (`FP32` / `FP16` / `INT8`), dan benchmark CPU (`openvino_int8`: latensi `0.2288 ms` / speedup `4.34x`, *sync throughput* `28,885.0 dom/s` / `6.23x`, *async throughput* `33,363.8 dom/s`, ukuran `325.9 KB` atau `71.3%` lebih kecil dari PyTorch).
 - **Fase 2 (Selesai):** Local AI-DNS Firewall (`dnslib` + SQLite WAL `data/db/palang_in.db` + *response TTL cache* + cache LRU + guard *suffix* terlindungi `>= 0.97` untuk `*.go.id` / `*.ac.id` / `*.mil.id` / `*.sch.id`) dan Admin Dashboard (`streamlit` + `plotly`).
-- **Fase 3 (Selesai):** Graph-Denoising Chokepoint Mapper (`networkx`), penyaringan *poisoned pivots* (`ln.run`, `#`, `your-verification-code`, `gambleaware.org` — mereduksi *Largest Connected Component* `46,414 -> 10,763` / `-76.81%`, menaikkan klaster bersih menjadi `59,270`), ranking Top 100 Chokepoints (Top 100 `tracker_id` mencakup `55.71%` domain terlacak), dan Autonomous Takedown Agent (*human-in-the-loop* ketat + audit log).
-- **Fase 4 (Selesai — 100%):** Radar sertifikat SSL `CertStream` (*live WebSocket* via `websocket-client` + mode *offline replay*), `Playwright` Sandbox terisolasi (`timeout 15s`, `max 10 redirect`, SSRF guard, ekstraksi rantai AMP/CTA, `html_sha256`, `favicon_mmh3`, sinyal *stealth*), model **Visual Embedding Intel OpenVINO IR (`FP16`/`FP32`)** untuk deteksi klaster polimorfik berbasis *cosine similarity*, integrasi tab **`"Radar, Sandbox & Visual AI"`** ke Dashboard (7 tab total), serta suite `pytest` + `AppTest` lengkap.
+- **Fase 3 (Selesai):** Graph-Denoising Chokepoint Mapper (`networkx`), penyaringan *poisoned pivots* (`ln.run`, `#`, `your-verification-code`, `gambleaware.org`, yang mereduksi *Largest Connected Component* `46,414 -> 10,763` / `-76.81%`, menaikkan klaster bersih menjadi `59,270`), ranking Top 100 Chokepoints (Top 100 `tracker_id` mencakup `55.71%` domain terlacak), dan Autonomous Takedown Agent (*human-in-the-loop* ketat + audit log).
+- **Fase 4 (Selesai, 100%):** Radar sertifikat SSL `CertStream` (*live WebSocket* via `websocket-client` + mode *offline replay*), `Playwright` Sandbox terisolasi (`timeout 15s`, `max 10 redirect`, SSRF guard, ekstraksi rantai AMP/CTA, `html_sha256`, `favicon_mmh3`, sinyal *stealth*), model **Visual Embedding Intel OpenVINO IR (`FP16`/`FP32`)** untuk deteksi klaster polimorfik berbasis *cosine similarity*, integrasi tab **`"Radar, Sandbox & Visual AI"`** ke Dashboard (7 tab total), serta suite `pytest` + `AppTest` lengkap.
 
 ---
 
@@ -81,7 +81,7 @@ Opsional pembaruan `pip`:
 python -m pip install --upgrade pip
 ```
 
-**Jalur Standar (memakai paket `openvino` dari PyPI — paling mudah di Windows/Linux x86_64):**
+**Jalur Standar (memakai paket `openvino` dari PyPI, paling mudah di Windows/Linux x86_64):**
 ```bash
 # Inti + Dashboard (sudah termasuk torch, pillow, beautifulsoup4 untuk app.py)
 pip install -r requirements.txt
@@ -118,10 +118,10 @@ Lalu salin templat konfigurasi lingkungan `.env.example` menjadi `.env`:
    - **Linux / macOS (atau 2 terminal manual):**
      ```bash
      chmod +x scripts/*.sh
-     # Terminal 1 — Local AI-DNS Firewall (uji non-root Port 5353, atau sudo bash scripts/run_dns.sh untuk Port 53):
+     # Terminal 1: Local AI-DNS Firewall (uji non-root Port 5353, atau sudo bash scripts/run_dns.sh untuk Port 53):
      python -m src.dns_firewall.dns_server --port 5353
 
-     # Terminal 2 — Admin Dashboard (http://localhost:8501):
+     # Terminal 2: Admin Dashboard (http://localhost:8501):
      bash scripts/run_dashboard.sh
      ```
 
@@ -137,7 +137,7 @@ Lalu salin templat konfigurasi lingkungan `.env.example` menjadi `.env`:
 
 ## Menjalankan Pipeline Lengkap (Fase 1–4)
 
-### Fase 1 — Dataset Negatif, CharCNN 1D, OpenVINO IR & Benchmark
+### Fase 1: Dataset Negatif, CharCNN 1D, OpenVINO IR & Benchmark
 ```bash
 python -m src.data_prep.fetch_negatives
 python -m src.data_prep.build_dataset
@@ -146,7 +146,7 @@ python -m src.ai_models.export_openvino
 python -m src.ai_models.benchmark_openvino
 ```
 
-### Fase 2 — Local AI-DNS Firewall & Admin Dashboard
+### Fase 2: Local AI-DNS Firewall & Admin Dashboard
 Konfigurasi aktif di `config/settings.yaml`: backend `openvino_int8`, threshold terkalibrasi `0.89`, threshold khusus `0.97` untuk suffix terlindungi (`*.go.id`, `*.ac.id`, `*.mil.id`, `*.sch.id`), *DNS response TTL cache* + cache LRU (`4096` entri / TTL `300s`), serta `48` *seed whitelist* (`32` domain induk tepercaya lintas CDN, *e-commerce*, perbankan, dan fintech dengan `match_subdomains=True`, entri dasar/*false positive* Fase 1 lain, serta tetap `exact only` untuk platform *shared cloud/builder* seperti `jimdofree.com`).
 
 ```bash
@@ -180,14 +180,14 @@ Lihat [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) untuk panduan langkah demi langkah demo
    - `nslookup google.com <IP_SERVER_PALANG>` -> diteruskan normal via upstream `1.1.1.1` / `8.8.8.8`.
    - `nslookup slotgacor88-demo.pages.dev <IP_SERVER_PALANG>` -> dijawab `0.0.0.0` dan tercatat di tab *Live Firewall & Log* dengan pesan `"Akses Dipalang oleh PALANG.IN"`.
 
-### Fase 3 — Graph-Denoising Chokepoint Mapper & Takedown Agent
+### Fase 3: Graph-Denoising Chokepoint Mapper & Takedown Agent
 ```bash
 python -m src.graph_intel.graph_denoiser
 python -m src.graph_intel.chokepoint_mapper
 python -m src.takedown_agent.draft_emailer --generate-samples
 ```
 
-### Fase 4 — CertStream Radar, Playwright Sandbox & Visual Embedding OpenVINO
+### Fase 4: CertStream Radar, Playwright Sandbox & Visual Embedding OpenVINO
 ```bash
 # 1. Mode Offline Replay CertStream (aman untuk demo/CI, mengambil sampel held-out test)
 python -m src.radar_sandbox.certstream_listener --mode replay --limit 60
@@ -251,7 +251,7 @@ Setiap dataset, pustaka, dan perangkat pihak ketiga di bawah ini digunakan sesua
 
 ## Batasan Jujur & *Responsible AI*
 
-1. **Cakupan DNS Router Lokal (Pertahanan Berlapis):** Pemblokiran di Port 53 melindungi perangkat yang memakai DNS router LAN/Wi-Fi. Perangkat yang mengaktifkan VPN, DNS terenkripsi tingkat peramban/OS (DoH/DoT/Private DNS), atau berpindah ke jaringan seluler operator tidak melewati resolver lokal — sehingga PALANG.IN dirancang sebagai lapisan lokal pelengkap, bukan pengganti penegakan hukum/ISP.
+1. **Cakupan DNS Router Lokal (Pertahanan Berlapis):** Pemblokiran di Port 53 melindungi perangkat yang memakai DNS router LAN/Wi-Fi. Perangkat yang mengaktifkan VPN, DNS terenkripsi tingkat peramban/OS (DoH/DoT/Private DNS), atau berpindah ke jaringan seluler operator tidak melewati resolver lokal, sehingga PALANG.IN dirancang sebagai lapisan lokal pelengkap, bukan pengganti penegakan hukum/ISP.
 2. **Sifat Probabilistik Klasifikasi Nama Domain & Penanganan *False Positive*:** Model berbasis karakter (`CharCNN`) efektif mendeteksi domain *zero-day* maupun pola `*.pages.dev` sebelum halaman dibuka, namun berpotensi memberi skor tinggi pada nama sah yang langka atau menyerupai pola leksikal tertentu. PALANG.IN memitigasi risiko ini melalui kalibrasi ambang (`0.89`), perlindungan ambang lebih ketat (`0.97`) untuk `*.go.id` / `*.ac.id` / `*.mil.id` / `*.sch.id`, penjagaan *exact-match* pada platform *shared builder*, dan tombol **Whitelist 1-klik (*human-in-the-loop*)** di dashboard.
 3. **Batas Deteksi Konten Polimorfik & Domain *Stealth*:** Situs berkedok nama wajar (6,1% kelas *stealth*) atau *markup* HTML yang terus diacak (95,6% `html_sha256` unik) tidak selalu terbaca dari string DNS semata. Kombinasi Sandbox + Visual Embedding OpenVINO membantu mendeteksi kemiripan visual dan rantai redirect AMP/CTA, namun tetap dapat dibatasi oleh *cloaking* berbasis geolocation/User-Agent agresif maupun gerbang anti-bot CAPTCHA.
 4. **Privasi 100% Lokal:** Inferensi DNS, pencatatan log kueri SQLite, dan perhitungan embedding visual berjalan sepenuhnya di perangkat lokal tanpa mengirim riwayat penjelajahan ke layanan cloud eksternal.
@@ -261,9 +261,9 @@ Setiap dataset, pustaka, dan perangkat pihak ketiga di bawah ini digunakan sesua
 
 ## Tim Pengembang
 
-**Tim Budag07** — Telkom University (S1 Sistem Informasi)
+**Tim Budag07** - Telkom University (S1 Sistem Informasi)
 
-- **Muhammad Firzatullah Ramadhan** — AI & Data Lead
-- **Mayhesa Rachmadiharja** — Network & Systems Engineer
-- **Achmad Dhafi Fadilah** — Graph Intelligence & Security Analyst
-- **Hainur Fadillah** — Product, UI/UX & QA Lead
+- **Muhammad Firzatullah Ramadhan** (AI & Data Lead)
+- **Mayhesa Rachmadiharja** (Network & Systems Engineer)
+- **Achmad Dhafi Fadilah** (Graph Intelligence & Security Analyst)
+- **Hainur Fadillah** (Product, UI/UX & QA Lead)

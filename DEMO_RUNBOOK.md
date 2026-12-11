@@ -1,7 +1,7 @@
-# PALANG.IN — Demo Runbook (Laptop & Live Wi-Fi HP TP-Link AC1200)
+# PALANG.IN: Demo Runbook (Laptop & Live Wi-Fi HP TP-Link AC1200)
 > **"Dipalang di Ujung Jaringan, Lumpuh di Pusat Bandar."**
 
-Panduan praktis eksekusi demo 100% lokal (Intel OpenVINO INT8 + SQLite WAL + Streamlit 2 Mode Tugas — 7 Tab Terstruktur), tanpa mengakses situs perjudian nyata dan menjaga `ALLOW_LIVE_SANDBOX=false`.
+Panduan praktis eksekusi demo 100% lokal (Intel OpenVINO INT8 + SQLite WAL + Streamlit 2 Mode Tugas, 7 Tab Terstruktur), tanpa mengakses situs perjudian nyata dan menjaga `ALLOW_LIVE_SANDBOX=false`.
 
 ---
 
@@ -65,35 +65,35 @@ Agar HP benar-benar mengirim DNS ke laptop Port 53 (tidak memintas lewat seluler
 
 ---
 
-## 4. Urutan Alur Presentasi (2 Mode Tugas — 7 Tab) & Skenario Uji Aman
+## 4. Urutan Alur Presentasi (2 Mode Tugas, 7 Tab) & Skenario Uji Aman
 
-### Mode 1 — `Operasional Harian` (3 Tab)
+### Mode 1: `Operasional Harian` (3 Tab)
 
-1. **Tab 1 — `Live Firewall & Log`:**
+1. **Tab 1 - `Live Firewall & Log`:**
    - Tunjukkan status sidebar **Palang Aktif** (`0.0.0.0:53` UDP+TCP) dan strip `5` KPI utama (`Total Query`, `Dipalang`, `Cache Hit`, `*.pages.dev`, `Whitelist`).
    - Gunakan form **Uji Domain Cepat (OpenVINO INT8 Lokal)** atau akses langsung dari HP dengan **domain simulasi aman** berikut untuk menampilkan **Penggaris Ambang Keputusan** (`0.70` Eskalasi Sandbox / `0.89` DNS Standar / `0.97` Guardrail Institusi):
      1. **`amazon.com`** → **`ALLOWED`** (diteruskan normal ke `1.1.1.1`).
      2. **`cryptaa.pages.dev`** → **`ALLOWED`** (membuktikan *zero-day* AI membedakan `*.pages.dev` sah).
      3. **`kemkes.go.id`** → **`ALLOWED`** (dilindungi guardrail ketat **`0.97`** pada `*.go.id`).
      4. **`slotgacor88-demo.pages.dev`** → **`BLOCKED`** oleh OpenVINO INT8 (`0.0.0.0`, TTL `5s`, kartu blokir `"Akses Dipalang oleh PALANG.IN"`).
-   - **Demo Whitelist 1-Klik (Human-in-the-Loop):** Klik **`Whitelist 1-klik Domain`** pada hasil uji (atau panel **Pemulihan Cepat Domain Terblokir** di atas tabel log), lalu uji ulang domain yang sama — blokir otomatis terbuka dalam **<= 5 detik tanpa restart DNS server** berkat sinkronisasi whitelist SQLite lintas proses dan block TTL pendek `5s`.
+   - **Demo Whitelist 1-Klik (Human-in-the-Loop):** Klik **`Whitelist 1-klik Domain`** pada hasil uji (atau panel **Pemulihan Cepat Domain Terblokir** di atas tabel log), lalu uji ulang domain yang sama, sehingga blokir otomatis terbuka dalam **<= 5 detik tanpa restart DNS server** berkat sinkronisasi whitelist SQLite lintas proses dan block TTL pendek `5s`.
    - Tunjukkan pula expander **Catat Domain Judol Terverifikasi (Antrean Kurasi HITL)** (opsional pengajuan cepat `PENDING_REVIEW` tanpa PII), kolom **`client_ip`** pada tabel log (menampilkan IP LAN HP saat demo live), serta expander **Top 10 Domain Terblokir** (domain yang sudah di-whitelist otomatis disembunyikan + tombol **Hapus Riwayat Blokir** per-domain).
-2. **Tab 2 — `Whitelist (Human-in-the-Loop)`:**
+2. **Tab 2 - `Whitelist (Human-in-the-Loop)`:**
    - Tunjukkan 21 *seed whitelist* (`jimdofree.com` dan host bersama dijaga *exact-only* agar subdomain judol tetap terblokir), form 1-baris tambah whitelist, filter sumber aturan (`Seed Sistem` / `1-Klik` / `Manual`), fitur **Urungkan Penghapusan**, dan tombol hapus massal non-seed.
-3. **Tab 3 — `Panduan Router DNS`:**
+3. **Tab 3 - `Panduan Router DNS`:**
    - Tunjukkan kartu **Diagnostik Jaringan & Status Server Langsung** (deteksi IPv4 LAN otomatis, peringatan multi-adaptor/perubahan IP), ringkasan pengaturan TP-Link AC1200, dan perintah verifikasi `nslookup`.
 
-### Mode 2 — `Intelijen & Investigasi` (4 Tab)
+### Mode 2: `Intelijen & Investigasi` (4 Tab)
 
 *(Alihkan **Mode Tugas** pada sidebar dari `Operasional Harian` ke **`Intelijen & Investigasi`**.)*
 
-4. **Tab 1 — `Radar, Sandbox & Visual AI`:**
+4. **Tab 1 - `Radar, Sandbox & Visual AI`:**
    - Jelajahi 3 modul melalui pemilih radio: **`CertStream Radar`** (replay sertifikat, antrean `*.pages.dev` + tombol jembatan lintas-tab ke Sandbox/Kurasi), **`Playwright Sandbox`** (`ALLOW_LIVE_SANDBOX=false`, rantai redirect AMP/CTA, `html_sha256`, `favicon_mmh3`, deteksi domain *stealth* `walk-the-talk.pages.dev` + tombol jembatan ke Kurasi/Takedown), dan **`Visual AI (OpenVINO)`** (heatmap *cosine similarity*, penggaris ambang visual **`0.85`**, dan komparator screenshot *side-by-side* untuk halaman polimorfik).
-5. **Tab 2 — `Syndicate Chokepoints`:**
+5. **Tab 2 - `Syndicate Chokepoints`:**
    - Tunjukkan efek **Graph Denoising** (menyaring `ln.run`, `#`, `your-verification-code`, `gambleaware.org` → memangkas *Largest Connected Component* **`-76.81%`**), simulasi subgraf poisoned pivot, ranking **Top 100 Chokepoints** (`tracker_id`, `livechat_id`, IP non-Cloudflare, klaster `*.pages.dev`), serta pembuatan draf takedown (`PENDING_REVIEW`).
-6. **Tab 3 — `Takedown Drafts`:**
+6. **Tab 3 - `Takedown Drafts`:**
    - Tunjukkan kartu **Ringkasan Guardrail & Kelayakan Bukti** di bagian atas (Zero PII, Guardrail Institusi `0.97`, validasi SHA-256, status penerima) beserta tombol **`Setujui Draf (Approve)`** / **`Tolak Draf (Reject)`** tepat di atas expander rincian bukti ter-defang (`hxxps://`), lalu pengiriman/ekspor `.eml`/`.md`/`.json` yang terkunci hingga berstatus `APPROVED`.
-7. **Tab 4 — `Benchmark, Kurasi & Demo`:**
+7. **Tab 4 - `Benchmark, Kurasi & Demo`:**
    - Tunjukkan perbandingan **Intel OpenVINO INT8 vs PyTorch CPU** (latensi `0.2288 ms` / **4.34x** lebih cepat, throughput sync **6.23x**, penghematan ukuran **-71.3%**, serta F1/FPR subset `*.pages.dev`), expander **Audit Kelemahan & Data Drift Eksternal (`weakness_audit.json`)**, expander **Kurasi Feedback Offline (Human-in-the-Loop)** (`auto_retrain=false`, guardrail institusi `0.97`), dan expander **Demo Quick Tester & Reset Log** (preset uji 1-klik `amazon.com`, `cryptaa.pages.dev`, `slotgacor88-demo.pages.dev`, `kemkes.go.id` serta tombol **`Reset Log Demo`**).
 
 *(Setelah selesai rekam 1 take dan ingin mengulang bersih: tetap di **Mode `Intelijen & Investigasi` → tab `Benchmark, Kurasi & Demo` → expander `Demo Quick Tester & Reset Log` → `Reset Log Demo`** lalu kembali ke **Mode `Operasional Harian`**).*
@@ -108,7 +108,7 @@ Agar HP benar-benar mengirim DNS ke laptop Port 53 (tidak memintas lewat seluler
      netstat -ano | findstr :53
      ```
   2. Jika tetap terpakai atau laptop demo tidak memiliki hak Admin, gunakan mode 1 laptop:
-     - Jalankan `scripts\run_dns.bat --port 5353`, uji resolusi dengan `nslookup slotgacor88-demo.pages.dev 127.0.0.1` via Python/test, dan tunjukkan seluruh skenario interaktif lewat **Uji Domain Cepat** (Mode `Operasional Harian`) serta **Demo Quick Tester & Reset Log** (Mode `Intelijen & Investigasi → Benchmark, Kurasi & Demo`) di Dashboard — semuanya tetap memakai OpenVINO INT8 nyata!
+     - Jalankan `scripts\run_dns.bat --port 5353`, uji resolusi dengan `nslookup slotgacor88-demo.pages.dev 127.0.0.1` via Python/test, dan tunjukkan seluruh skenario interaktif lewat **Uji Domain Cepat** (Mode `Operasional Harian`) serta **Demo Quick Tester & Reset Log** (Mode `Intelijen & Investigasi → Benchmark, Kurasi & Demo`) di Dashboard, dan semuanya tetap memakai OpenVINO INT8 nyata!
 - **Trafik HP tidak muncul di tabel log Dashboard:**
   1. Pastikan `scripts\setup_firewall_port53.bat` sudah dijalankan sebagai Administrator (mengizinkan UDP+TCP Port 53 pada profil `Public` & `Private`).
   2. Verifikasi **Airplane Mode + Wi-Fi ON** di HP, **Private DNS = Automatic**, dan router TP-Link AC1200 memiliki **IPv6 = Off** & **Secondary DNS = kosong/`0.0.0.0`**.
