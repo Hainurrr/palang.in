@@ -263,7 +263,7 @@ Setiap dataset, pustaka, dan perangkat pihak ketiga di bawah ini digunakan sesua
 
 **Tim Budag07** - Telkom University (S1 Sistem Informasi)
 
+- **Hainur Fadillah** (Ketua Tim, Product, UI/UX & QA Lead)
 - **Muhammad Firzatullah Ramadhan** (AI & Data Lead)
 - **Mayhesa Rachmadiharja** (Network & Systems Engineer)
 - **Achmad Dhafi Fadilah** (Graph Intelligence & Security Analyst)
-- **Hainur Fadillah** (Product, UI/UX & QA Lead)
