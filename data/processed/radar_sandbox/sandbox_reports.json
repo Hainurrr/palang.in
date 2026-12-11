@@ -3,8 +3,8 @@
   "mode": "mock",
   "environment": {
     "playwright_installed": true,
-    "browsers_path": "C:\\Users\\ZENBOOK DUO\\AppData\\Local\\ms-playwright",
-    "chromium_executable": "C:\\Users\\ZENBOOK DUO\\AppData\\Local\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe",
+    "browsers_path": "",
+    "chromium_executable": "",
     "chromium_available": true,
     "allow_live": false,
     "timeout_ms": 15000,
