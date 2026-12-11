@@ -18,7 +18,11 @@ from src.dashboard.app import (
 )
 from src.data_prep.fetch_negatives import load_settings
 from src.dns_firewall.classifier_client import DomainClassifierClient
-from src.dns_firewall.db import FirewallDB
+from src.dns_firewall.db import (
+    DEFAULT_TRUSTED_PARENT_WHITELIST,
+    SHARED_CLOUD_SUFFIXES,
+    FirewallDB,
+)
 from src.dns_firewall.dns_server import PalangDNSResolver, PalangDNSServer, forward_dns_udp
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -230,8 +234,10 @@ def test_classifier_client_real_openvino_int8_integration(tmp_path: Path) -> Non
     assert r_judol_2.blocked is True and r_judol_2.risk_score >= 0.89
 
     r_safe_1 = client.classify("amazon.com")
+    r_safe_unlisted = client.classify("example.org")
     r_safe_2 = client.classify("cryptaa.pages.dev")
-    assert r_safe_1.blocked is False and r_safe_1.action == "ALLOWED"
+    assert r_safe_1.blocked is False and r_safe_1.action == "WHITELISTED"
+    assert r_safe_unlisted.blocked is False and r_safe_unlisted.action == "ALLOWED"
     assert r_safe_2.blocked is False and r_safe_2.action == "ALLOWED"
 
     # Second lookup hits LRU cache with 0.0 ms inference
@@ -512,3 +518,98 @@ def test_top_blocked_excludes_whitelisted_and_delete_domain_logs(tmp_path: Path)
     assert len(remaining_porto) == 1
     assert remaining_porto[0]["action"] == "WHITELISTED"
     assert [r["normalized_domain"] for r in db.get_top_blocked_domains(limit=10, exclude_whitelisted=False)] == ["slot99.pages.dev", "sub.safeorg.com"]
+
+
+def test_trusted_parent_seed_whitelist_subdomains_and_cache_eviction(tmp_path: Path) -> None:
+    db = FirewallDB(tmp_path / "seed_default.db")
+    assert len(DEFAULT_TRUSTED_PARENT_WHITELIST) == 32
+    assert set(DEFAULT_TRUSTED_PARENT_WHITELIST).isdisjoint(SHARED_CLOUD_SUFFIXES)
+
+    inserted_first = db.seed_whitelist()
+    inserted_second = db.seed_whitelist()
+    assert inserted_first == len(DEFAULT_TRUSTED_PARENT_WHITELIST)
+    assert inserted_second == 0
+
+    entries = {row["domain"]: row for row in db.get_whitelist_entries()}
+    for parent in DEFAULT_TRUSTED_PARENT_WHITELIST:
+        assert parent in entries
+        assert entries[parent]["match_subdomains"] == 1
+
+    # Shared cloud hosting suffixes must never become wildcard subdomain entries.
+    db.seed_whitelist(["pages.dev", "netlify.app", "vercel.app"])
+    entries_after = {row["domain"]: row for row in db.get_whitelist_entries()}
+    for shared_dom in ("pages.dev", "netlify.app", "vercel.app"):
+        assert entries_after[shared_dom]["match_subdomains"] == 0
+    assert db.is_whitelisted("slotgacor88.pages.dev") == (False, None)
+    assert db.is_whitelisted("evil.netlify.app") == (False, None)
+    assert db.is_whitelisted("evil.vercel.app") == (False, None)
+
+    cfg = load_settings(SETTINGS_PATH)
+    cfg_wl = [str(d) for d in cfg["dns_firewall"]["default_whitelist"]]
+    assert len(cfg_wl) == len(set(cfg_wl))
+    assert set(DEFAULT_TRUSTED_PARENT_WHITELIST).issubset(set(cfg_wl))
+
+    # Simulate stale high-risk cache entries on the 5 iPhone false-positive subdomains,
+    # then verify seeding + refresh evicts cached entries and switches them to WHITELISTED.
+    iphone_fp_subdomains = (
+        "cf.47cf2c8c9-frontier.amazon.com",
+        "image-06.axl.jenius.com",
+        "pancake.g.aaplimg.com",
+        "googleads.g.doubleclick.net",
+        "ep1.adtrafficquality.google",
+        "avatar.stockbit.com",
+        "app.bibit.id",
+        "api.ajaib.co.id",
+        "cdn.pluang.com",
+        "api.toto.co.id",
+        "down-id.img.susercontent.com",
+    )
+    db2 = FirewallDB(tmp_path / "seed_evict.db")
+    client = DomainClassifierClient.from_config(config_path=SETTINGS_PATH, db=db2)
+    for fp_sub in iphone_fp_subdomains:
+        client.classify(fp_sub)
+        assert client.cache.get(fp_sub) is not None
+    r_toto_before = client.classify("www.toto.co.id")
+    assert client.cache.get(r_toto_before.normalized_domain) is not None
+
+    db2.seed_whitelist(cfg_wl)
+    client.refresh_whitelist()
+    for fp_sub in iphone_fp_subdomains:
+        assert client.cache.get(fp_sub) is None
+        res = client.classify(fp_sub)
+        assert res.action == "WHITELISTED"
+        assert res.blocked is False
+        assert res.reason == "whitelist_suffix"
+
+    assert client.cache.get("toto.co.id") is None
+    for toto_variant in ("toto.co.id", "www.toto.co.id"):
+        res_toto = client.classify(toto_variant)
+        assert res_toto.action == "WHITELISTED"
+        assert res_toto.blocked is False
+
+    # Real gambling domains must continue to be blocked cleanly.
+    for judol_dom in ("pawangslota.com", "dewapetir88dmk.com", "botindobot22123qwer.com"):
+        res_judol = client.classify(judol_dom)
+        assert res_judol.blocked is True
+        assert res_judol.action == "BLOCKED"
+        assert res_judol.risk_score >= 0.89
+
+    # Whitelisting icloud.com must NOT bypass DoH canary blocking for mask.icloud.com / mask-h2.icloud.com.
+    forwarder, _ = _build_mock_upstream()
+    resolver = PalangDNSResolver(
+        classifier=client,
+        db=db2,
+        upstream_dns="1.1.1.1",
+        upstream_dns_fallback="8.8.8.8",
+        upstream_forwarder=forwarder,
+        enable_doh_canary_block=True,
+    )
+    for canary in ("mask.icloud.com", "mask-h2.icloud.com"):
+        rep = DNSRecord.parse(resolver.resolve_packet(DNSRecord.question(canary, "A").pack(), "192.168.0.101"))
+        assert rep.header.rcode == RCODE.NXDOMAIN
+
+    rep_gateway = DNSRecord.parse(
+        resolver.resolve_packet(DNSRecord.question("gateway.icloud.com", "A").pack(), "192.168.0.101")
+    )
+    assert rep_gateway.header.rcode == RCODE.NOERROR
+    assert str(rep_gateway.rr[0].rdata) == "93.184.216.34"

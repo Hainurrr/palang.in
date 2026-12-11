@@ -48,6 +48,43 @@ SHARED_CLOUD_SUFFIXES: frozenset[str] = frozenset(
     }
 )
 
+DEFAULT_TRUSTED_PARENT_WHITELIST: tuple[str, ...] = (
+    # E-commerce & Big Tech CDN
+    "amazon.com",
+    "media-amazon.com",
+    "ssl-images-amazon.com",
+    "apple.com",
+    "aaplimg.com",
+    "icloud.com",
+    "instagram.com",
+    "cdninstagram.com",
+    "fbcdn.net",
+    "facebook.com",
+    "whatsapp.net",
+    "whatsapp.com",
+    "tiktok.com",
+    "tiktokcdn.com",
+    "tokopedia.com",
+    "shopee.co.id",
+    "susercontent.com",
+    "toto.co.id",
+    "doubleclick.net",
+    "adtrafficquality.google",
+    # Perbankan, Pembayaran & Fintech Indonesia
+    "jenius.com",
+    "bca.co.id",
+    "bankmandiri.co.id",
+    "bri.co.id",
+    "bni.co.id",
+    "gopay.co.id",
+    "ovo.id",
+    "dana.id",
+    "stockbit.com",
+    "bibit.id",
+    "ajaib.co.id",
+    "pluang.com",
+)
+
 PROTECTED_INSTITUTIONAL_SUFFIXES: frozenset[str] = frozenset(
     {"go.id", "ac.id", "mil.id", "sch.id"}
 )
@@ -266,19 +303,21 @@ class FirewallDB:
 
     def seed_whitelist(
         self,
-        domains: Iterable[str],
+        domains: Iterable[str] | None = None,
         source: str = "seed",
         note: str = "Seed whitelist Fase 1/2",
+        match_subdomains: bool = True,
     ) -> int:
         """Idempotently insert seed whitelist entries; return number of inserted rows."""
+        seed_source = DEFAULT_TRUSTED_PARENT_WHITELIST if domains is None else domains
         now_ts = utc_now_iso()
         inserted = 0
         with self._connect() as conn:
-            for raw in domains:
+            for raw in seed_source:
                 norm = normalize_domain(str(raw))
                 if not norm:
                     continue
-                match_sub = _coerce_whitelist_match_subdomains(norm, True)
+                match_sub = _coerce_whitelist_match_subdomains(norm, match_subdomains)
                 cur = conn.execute(
                     """
                     INSERT OR IGNORE INTO whitelist (domain, match_subdomains, source, note, created_at)
@@ -287,6 +326,17 @@ class FirewallDB:
                     (norm, match_sub, source, note, now_ts),
                 )
                 inserted += max(0, int(cur.rowcount))
+                if match_sub == 1:
+                    conn.execute(
+                        """
+                        UPDATE whitelist
+                        SET match_subdomains = 1
+                        WHERE domain = ?
+                          AND source = 'seed'
+                          AND match_subdomains = 0
+                        """,
+                        (norm,),
+                    )
         self.enforce_shared_cloud_exact_only()
         return inserted
 

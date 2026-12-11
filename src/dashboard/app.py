@@ -242,12 +242,39 @@ SVG_ICONS: dict[str, str] = {
 }
 
 
+@st.cache_data(ttl="5m", max_entries=16, show_spinner=False)
+def _read_text_cached(path_str: str, mtime_ns: int, file_size: int) -> str:
+    """Read UTF-8 text file cached by resolved path, mtime_ns, and byte size."""
+    _ = (mtime_ns, file_size)
+    return Path(path_str).read_text(encoding="utf-8")
+
+
+@st.cache_data(ttl="5m", max_entries=16, show_spinner=False)
+def _read_json_cached(path_str: str, mtime_ns: int, file_size: int) -> dict | None:
+    """Read JSON object file cached by resolved path, mtime_ns, and byte size."""
+    _ = (mtime_ns, file_size)
+    data = json.loads(Path(path_str).read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else None
+
+
+@st.cache_data(ttl="5m", max_entries=16, show_spinner=False)
+def _read_csv_cached(path_str: str, mtime_ns: int, file_size: int) -> pd.DataFrame:
+    """Read CSV dataframe cached by resolved path, mtime_ns, and byte size."""
+    _ = (mtime_ns, file_size)
+    return pd.read_csv(path_str)
+
+
+def _file_cache_key(path: Path) -> tuple[str, int, int]:
+    st_res = path.stat()
+    return (str(path.resolve()), int(st_res.st_mtime_ns), int(st_res.st_size))
+
+
 def load_dashboard_css(css_path: Path | None = None) -> str:
     """Load tokenized daylight CSS from style.css (graceful empty fallback)."""
     target = Path(css_path) if css_path is not None else STYLE_CSS_PATH
-    if not target.exists():
+    if not target.is_file():
         return ""
-    return target.read_text(encoding="utf-8")
+    return _read_text_cached(*_file_cache_key(target))
 
 
 def render_svg_icon(name: str, *, size: int = 16, extra_class: str = "") -> str:
@@ -373,6 +400,14 @@ def _apply_pending_navigation() -> None:
             "level": "info",
             "message": str(nav["flash_msg"]),
         }
+
+
+def _apply_pending_form_clears() -> None:
+    """Clear queued widget text keys safely before instantiation on rerun."""
+    keys = st.session_state.pop("palang_clear_keys", None)
+    if isinstance(keys, list):
+        for key in keys:
+            st.session_state[str(key)] = ""
 
 
 def render_wordmark_html(
@@ -713,22 +748,21 @@ def load_benchmark_bundle(
     json_path: str | Path,
     csv_path: str | Path,
 ) -> tuple[dict | None, pd.DataFrame | None]:
-    """Load Fase 1 benchmark JSON and CSV safely if available."""
+    """Load Fase 1 benchmark JSON and CSV safely with TTL/mtime caching."""
     jp = Path(json_path)
     cp = Path(csv_path)
-    bm_json = json.loads(jp.read_text(encoding="utf-8")) if jp.exists() else None
-    bm_csv = pd.read_csv(cp) if cp.exists() else None
+    bm_json = _read_json_cached(*_file_cache_key(jp)) if jp.is_file() else None
+    bm_csv = _read_csv_cached(*_file_cache_key(cp)) if cp.is_file() else None
     return bm_json, bm_csv
 
 
 def load_weakness_audit(json_path: str | Path) -> dict | None:
-    """Load weakness & drift audit JSON safely if generated."""
+    """Load weakness & drift audit JSON safely with TTL/mtime caching."""
     jp = Path(json_path)
     if not jp.is_file():
         return None
     try:
-        data = json.loads(jp.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else None
+        return _read_json_cached(*_file_cache_key(jp))
     except Exception:
         return None
 
@@ -793,13 +827,13 @@ def load_graph_intel_bundle(
     chokepoints_json: str | Path,
     chokepoints_csv: str | Path,
 ) -> tuple[dict | None, dict | None, pd.DataFrame | None]:
-    """Load Fase 3 Graph-Denoising and Top-100 Chokepoints outputs safely."""
+    """Load Fase 3 Graph-Denoising and Top-100 Chokepoints outputs with caching."""
     dj = Path(denoising_json)
     cj = Path(chokepoints_json)
     cc = Path(chokepoints_csv)
-    gd_data = json.loads(dj.read_text(encoding="utf-8")) if dj.exists() else None
-    cp_data = json.loads(cj.read_text(encoding="utf-8")) if cj.exists() else None
-    cp_df = pd.read_csv(cc) if cc.exists() else None
+    gd_data = _read_json_cached(*_file_cache_key(dj)) if dj.is_file() else None
+    cp_data = _read_json_cached(*_file_cache_key(cj)) if cj.is_file() else None
+    cp_df = _read_csv_cached(*_file_cache_key(cc)) if cc.is_file() else None
     return gd_data, cp_data, cp_df
 
 
@@ -897,7 +931,7 @@ def load_radar_visual_bundle(cfg: dict) -> dict:
     bundle: dict = {}
     for key, rel_p in files.items():
         fp = _resolve_project_file(rel_p)
-        bundle[key] = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else None
+        bundle[key] = _read_json_cached(*_file_cache_key(fp)) if fp.is_file() else None
     return bundle
 
 
@@ -953,6 +987,26 @@ def filter_unwhitelisted_blocked(
     return unique_blocked
 
 
+@st.cache_resource(max_entries=16, show_spinner=False)
+def _ensure_db_initialized(
+    db_path_str: str,
+    seed_domains: tuple[str, ...],
+    bm_json_str: str,
+    bm_mtime_ns: int,
+) -> bool:
+    """Run whitelist seeding and initial benchmark import once per DB path & artifact version."""
+    _ = bm_mtime_ns
+    db = FirewallDB(db_path_str)
+    db.seed_whitelist(
+        list(seed_domains),
+        source="seed",
+        note="Seed whitelist Fase 1/2",
+    )
+    if bm_json_str and Path(bm_json_str).is_file():
+        db.import_benchmark_json(bm_json_str)
+    return True
+
+
 def _init_runtime_resources() -> tuple[dict, FirewallDB, DomainClassifierClient]:
     if load_dotenv is not None:
         load_dotenv()
@@ -967,19 +1021,21 @@ def _init_runtime_resources() -> tuple[dict, FirewallDB, DomainClassifierClient]
     if not db_path.is_absolute():
         db_path = PROJECT_ROOT / db_path
 
-    db = FirewallDB(db_path)
-    db.seed_whitelist(
-        dns_cfg.get("default_whitelist", []),
-        source="seed",
-        note="Seed whitelist Fase 1/2",
-    )
-
     bm_json_rel = paths.get("benchmark_json", "data/processed/benchmark_results.json")
     bm_json_path = Path(bm_json_rel)
     if not bm_json_path.is_absolute():
         bm_json_path = PROJECT_ROOT / bm_json_path
-    if bm_json_path.exists():
-        db.import_benchmark_json(bm_json_path)
+    bm_mtime = int(bm_json_path.stat().st_mtime_ns) if bm_json_path.is_file() else 0
+
+    if not db_path.exists() or db_path.stat().st_size == 0:
+        _ensure_db_initialized.clear()
+    _ensure_db_initialized(
+        str(db_path.resolve()),
+        tuple(dns_cfg.get("default_whitelist", [])),
+        str(bm_json_path.resolve()) if bm_json_path.is_file() else "",
+        bm_mtime,
+    )
+    db = FirewallDB(db_path)
 
     classifier = _get_cached_classifier(
         str(config_path),
@@ -990,7 +1046,7 @@ def _init_runtime_resources() -> tuple[dict, FirewallDB, DomainClassifierClient]
     return cfg, db, classifier
 
 
-@st.cache_resource(show_spinner="Memuat model Intel OpenVINO INT8...")
+@st.cache_resource(max_entries=8, show_spinner="Memuat model Intel OpenVINO INT8...")
 def _get_cached_classifier(
     config_path_str: str,
     db_path_str: str,
@@ -1211,22 +1267,34 @@ def _render_live_tab(
     classifier: DomainClassifierClient,
     stats: dict,
 ) -> None:
-    # 1. KPI Strip (2-column grid at mobile widths via CSS)
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Total Query", f"{stats['total_queries']:,}")
+    # 1. KPI Strip (4 symmetric cards — even 2x2 grid on mobile without orphan 5th card)
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric(
+        "Total query",
+        f"{stats['total_queries']:,}",
+        delta=f"{stats['whitelist_count']:,} whitelist aktif",
+        delta_color="off",
+        delta_arrow="off",
+        border=True,
+        height="stretch",
+    )
     c2.metric(
         "Dipalang",
         f"{stats['blocked_count']:,}",
         delta=f"{stats['block_rate'] * 100:.1f}% blokir",
         delta_color="off",
         delta_arrow="off",
+        border=True,
+        height="stretch",
     )
     c3.metric(
-        "Cache Hit",
+        "Cache hit",
         f"{stats['cache_hit_rate'] * 100:.1f}%",
         delta=f"{stats['avg_inference_ms']:.2f} ms AI",
         delta_color="off",
         delta_arrow="off",
+        border=True,
+        height="stretch",
     )
     c4.metric(
         "*.pages.dev",
@@ -1234,17 +1302,18 @@ def _render_live_tab(
         delta=f"{stats['pages_dev_blocked']:,} blokir",
         delta_color="off",
         delta_arrow="off",
+        border=True,
+        height="stretch",
     )
-    c5.metric("Whitelist", f"{stats['whitelist_count']:,}")
 
     # 2. Quick Domain Probe (safe read-only DNS test + Threshold Ruler)
     with st.form("manual_probe_form", clear_on_submit=False):
         f1, f2, f3 = st.columns([3.6, 1.05, 0.95], vertical_alignment="bottom")
         probe_domain = f1.text_input(
-            "Uji Domain Cepat (OpenVINO INT8 Lokal)",
+            "Uji domain cepat",
             key="probe_domain_input",
             placeholder="contoh: slotgacor88-demo.pages.dev",
-            help="Menjalankan klasifikasi leksikal secara lokal tanpa mengakses URL target.",
+            help="Memeriksa skor risiko domain secara lokal memakai AI OpenVINO INT8 tanpa membuka situs target.",
         )
         log_probe = f2.checkbox(
             "Simpan ke log",
@@ -1291,7 +1360,7 @@ def _render_live_tab(
             "`PENDING_REVIEW` (tanpa auto-retrain, tanpa menyimpan IP klien), dan domain institusi "
             "(`.go.id`/`.ac.id`/`.sch.id`/`.mil.id`) otomatis dikunci sebagai `institutional_defaced_subpath`."
         )
-        with st.form("quick_judol_curation_form", clear_on_submit=True):
+        with st.form("quick_judol_curation_form", clear_on_submit=False):
             q1, q2, q3 = st.columns([2.5, 2.0, 1.45], vertical_alignment="bottom")
             qj_in = q1.text_input(
                 "Domain atau URL Judol Terverifikasi",
@@ -1325,31 +1394,43 @@ def _render_live_tab(
                     )
                     lvl, msg = _format_curation_submission_flash(staged)
                     _push_flash(lvl, msg)
+                    st.session_state["palang_clear_keys"] = ["qj_input", "qj_note"]
                     st.rerun()
                 except ValueError as exc:
-                    st.error(f"Pengajuan ditolak oleh validasi guardrail: {exc}")
+                    st.error(
+                        f"Pengajuan ditolak oleh validasi guardrail: {exc}",
+                        title="Validasi guardrail kurasi",
+                    )
 
     st.divider()
 
     # 3. Isolated 1-Click False-Positive Recovery + Clean Live DNS Log Table
     _render_section_heading("Log DNS & Whitelist 1-Klik", "activity")
-    fc1, fc2, fc3, fc4 = st.columns([1.15, 2.25, 1.05, 0.8], vertical_alignment="bottom")
-    action_filter = fc1.selectbox(
-        "Aksi",
-        ["ALL", "BLOCKED", "ALLOWED", "WHITELISTED", "ERROR"],
-        help="Saring transaksi DNS berdasarkan keputusan firewall.",
+    action_filter = (
+        st.segmented_control(
+            "Filter keputusan",
+            ["ALL", "BLOCKED", "ALLOWED", "WHITELISTED", "ERROR"],
+            default="ALL",
+            selection_mode="single",
+            required=True,
+            key="live_action_filter_seg",
+            help="Saring transaksi DNS berdasarkan keputusan firewall.",
+        )
+        or "ALL"
     )
-    search_filter = fc2.text_input(
-        "Cari Domain",
+    fc_search, fc_pages, fc_limit = st.columns([2.8, 1.15, 0.85], vertical_alignment="bottom")
+    search_filter = fc_search.text_input(
+        "Cari domain",
+        type="search",
         placeholder="pages.dev, slot, amazon...",
         help="Cari potongan nama domain di log transaksi.",
     )
-    pages_only = fc3.checkbox(
-        "*.pages.dev saja",
+    pages_only = fc_pages.toggle(
+        "Hanya *.pages.dev",
         value=False,
         help="Fokus hanya pada subdomain Cloudflare Pages.",
     )
-    row_limit = fc4.selectbox("Baris", [50, 100, 200, 500], index=0)
+    row_limit = fc_limit.selectbox("Baris", [50, 100, 200, 500], index=0)
 
     logs = db.get_recent_logs(
         limit=int(row_limit),
@@ -1413,17 +1494,18 @@ def _render_live_tab(
             logs_df,
             width="stretch",
             hide_index=True,
+            alt=f"Tabel log transaksi DNS terkini sebanyak {len(logs_df)} baris beserta skor risiko 0.00-1.00 dan latensi",
             column_config={
                 "timestamp": st.column_config.TextColumn("Waktu (WIB)", width="medium"),
                 "client_ip": st.column_config.TextColumn("IP Klien", width="small"),
                 "normalized_domain": st.column_config.TextColumn("Domain", width="large"),
                 "qtype": st.column_config.TextColumn("Tipe", width="small"),
                 "action": st.column_config.TextColumn("Keputusan", width="small"),
-                "risk_score": st.column_config.NumberColumn("Skor Risiko", format="%.4f"),
+                "risk_score": st.column_config.NumberColumn("Skor Risiko (0-1)", format="%.4f"),
                 "cache_hit": st.column_config.TextColumn("Sumber Cek", width="small"),
                 "inference_ms": st.column_config.NumberColumn("Latensi (ms)", format="%.3f"),
                 "response_ip": st.column_config.TextColumn("Balasan DNS", width="medium"),
-                "reason": st.column_config.TextColumn("Aturan Pemicu", width="medium"),
+                "reason": st.column_config.TextColumn("Alasan keputusan", width="medium"),
             },
         )
 
@@ -1473,7 +1555,7 @@ def _render_live_tab(
                 except ValueError as exc:
                     st.error(f"Pengajuan gagal: {exc}")
     else:
-        st.info("Belum ada transaksi DNS tercatat — jalankan uji domain di atas atau hubungkan klien Wi-Fi.")
+        st.caption("Belum ada transaksi DNS tercatat — jalankan uji domain di atas atau hubungkan klien Wi-Fi.")
 
     # 4. Compact Daylight Telemetry
     col_left, col_right = st.columns(2)
@@ -1499,7 +1581,12 @@ def _render_live_tab(
             },
         )
         _style_plotly_fig(fig_act, title="Distribusi Keputusan DNS", height=265, xaxis_title="", yaxis_title="Query")
-        st.plotly_chart(fig_act, width="stretch")
+        st.plotly_chart(
+            fig_act,
+            width="stretch",
+            key="live_decisions_chart",
+            alt=f"Distribusi keputusan DNS: {stats['blocked_count']} diblokir, {stats['allowed_count']} diizinkan, {stats['whitelisted_count']} whitelist",
+        )
 
     with col_right:
         ts_rows = db.get_timeseries_stats(limit=40)
@@ -1524,7 +1611,12 @@ def _render_live_tab(
             )
             fig_ts.update_layout(barmode="stack", legend_title_text="Status")
             _style_plotly_fig(fig_ts, title="Aktivitas per Menit", height=265, showlegend=True, xaxis_title="", yaxis_title="Query")
-            st.plotly_chart(fig_ts, width="stretch")
+            st.plotly_chart(
+                fig_ts,
+                width="stretch",
+                key="live_timeseries_chart",
+                alt=f"Aktivitas query DNS per menit pada {len(ts_df)} interval waktu menurut status",
+            )
         else:
             pd_df = pd.DataFrame(
                 [
@@ -1541,42 +1633,66 @@ def _render_live_tab(
                 color_discrete_sequence=["#B91C1C", "#0F766E", "#0E6B8A"],
             )
             _style_plotly_fig(fig_pd, title="Lalu-Lintas *.pages.dev", height=265, xaxis_title="", yaxis_title="Query")
-            st.plotly_chart(fig_pd, width="stretch")
+            st.plotly_chart(
+                fig_pd,
+                width="stretch",
+                key="live_pagesdev_chart",
+                alt=f"Ringkasan lalu lintas pages.dev: {stats['pages_dev_blocked']} diblokir, {stats['pages_dev_allowed']} aman",
+            )
 
     top_blocked = db.get_top_blocked_domains(limit=10, exclude_whitelisted=True)
     if top_blocked:
-        with st.expander("Top 10 Domain Terblokir", expanded=False):
-            st.caption("Domain yang sudah masuk whitelist otomatis disembunyikan dari grafik ini.")
-            top_df = pd.DataFrame(top_blocked).sort_values("hit_count", ascending=True)
-            fig_top = px.bar(
-                top_df,
-                x="hit_count",
-                y="normalized_domain",
-                orientation="h",
-                color="max_risk_score",
-                color_continuous_scale=["#D97706", "#B91C1C"],
-                labels={"hit_count": "Jumlah Blokir", "normalized_domain": "Domain", "max_risk_score": "Skor Maks"},
-            )
-            _style_plotly_fig(
-                fig_top,
-                height=max(220, 28 * len(top_df) + 50),
-                xaxis_title="Jumlah Blokir",
-                yaxis_title="",
-                margin=dict(l=12, r=12, t=20, b=16),
-            )
-            st.plotly_chart(fig_top, width="stretch")
-            tb_doms = [str(row["normalized_domain"]) for row in top_blocked if row.get("normalized_domain")]
-            if tb_doms:
-                td1, td2 = st.columns([2.8, 1.3], vertical_alignment="bottom")
-                del_dom = td1.selectbox(
-                    "Hapus domain dari riwayat blokir Top 10",
-                    tb_doms,
-                    key="top_blocked_del_select",
+        top_exp = st.expander("Top 10 Domain Terblokir", expanded=False, on_change="rerun")
+        if top_exp.open:
+            with top_exp:
+                st.caption("Domain yang sudah masuk whitelist otomatis disembunyikan dari grafik ini.")
+                top_df = pd.DataFrame(top_blocked).sort_values("hit_count", ascending=True)
+                fig_top = px.bar(
+                    top_df,
+                    x="hit_count",
+                    y="normalized_domain",
+                    orientation="h",
+                    color="max_risk_score",
+                    color_continuous_scale=["#D97706", "#B91C1C"],
+                    labels={"hit_count": "Jumlah Blokir", "normalized_domain": "Domain", "max_risk_score": "Skor Maks"},
                 )
-                if td2.button("Hapus Riwayat Blokir", key="top_blocked_del_btn", width="stretch"):
-                    removed = db.delete_dns_logs_for_domain(del_dom, action="BLOCKED")
-                    _push_flash("success", f"{removed} log blokir untuk `{del_dom}` dihapus.")
-                    st.rerun()
+                _style_plotly_fig(
+                    fig_top,
+                    height=max(220, 28 * len(top_df) + 50),
+                    xaxis_title="Jumlah Blokir",
+                    yaxis_title="",
+                    margin=dict(l=12, r=12, t=20, b=16),
+                )
+                st.plotly_chart(
+                    fig_top,
+                    width="stretch",
+                    key="live_top_blocked_chart",
+                    alt=f"Grafik Top {len(top_df)} domain terblokir terbanyak di luar whitelist",
+                )
+                tb_doms = [str(row["normalized_domain"]) for row in top_blocked if row.get("normalized_domain")]
+                if tb_doms:
+                    td1, td2 = st.columns([2.8, 1.3], vertical_alignment="bottom")
+                    del_dom = td1.selectbox(
+                        "Hapus domain dari riwayat blokir Top 10",
+                        tb_doms,
+                        key="top_blocked_del_select",
+                    )
+                    with td2:
+                        with st.popover("Hapus Riwayat Blokir", width="stretch"):
+                            st.warning(
+                                f"Hapus seluruh riwayat blokir untuk `{del_dom}`? "
+                                "Aturan whitelist dan log domain lain tetap utuh.",
+                                title="Konfirmasi hapus riwayat blokir",
+                            )
+                            if st.button(
+                                "Konfirmasi Hapus Log",
+                                key="top_blocked_del_confirm_btn",
+                                type="primary",
+                                width="stretch",
+                            ):
+                                removed = db.delete_dns_logs_for_domain(del_dom, action="BLOCKED")
+                                _push_flash("success", f"{removed} log blokir untuk `{del_dom}` dihapus.")
+                                st.rerun()
 
 
 def _render_whitelist_tab(
@@ -1611,20 +1727,22 @@ def _render_whitelist_tab(
             _push_flash("success", f"Penghapusan dibatalkan: `{restored}` dikembalikan ke whitelist.")
             st.rerun()
 
-    with st.form("add_whitelist_form", clear_on_submit=True):
-        c1, c2, c3, c4 = st.columns([2.2, 2.1, 1.15, 1.25], vertical_alignment="bottom")
+    with st.form("add_whitelist_form", clear_on_submit=False):
+        c1, c2, c3, c4 = st.columns([2.1, 2.0, 1.35, 1.25], vertical_alignment="bottom")
         new_dom = c1.text_input(
             "Domain untuk di-whitelist",
             placeholder="contoh: example.pages.dev",
+            key="wl_new_dom_in",
             help="Masukkan domain tanpa skema http/https.",
         )
         note = c2.text_input(
             "Catatan (opsional)",
             placeholder="Alasan pemulihan / situs sah",
+            key="wl_new_note_in",
             help="Catat konteks verifikasi agar mudah diaudit operator lain.",
         )
         match_sub = c3.checkbox(
-            "Cocokkan *.subdomain",
+            "Termasuk *.subdomain",
             value=True,
             help="Otomatis dinonaktifkan (exact-only) untuk root hosting bersama seperti pages.dev atau jimdofree.com.",
         )
@@ -1644,22 +1762,33 @@ def _render_whitelist_tab(
                 classifier.invalidate_cache(saved)
                 classifier.refresh_whitelist()
                 _push_flash("success", f"Domain `{saved}` berhasil ditambahkan ke whitelist.")
+                st.session_state["palang_clear_keys"] = ["wl_new_dom_in", "wl_new_note_in"]
                 st.rerun()
             except ValueError as exc:
-                st.error(f"Gagal menambahkan whitelist: {exc}. Gunakan format domain valid (mis. `contoh.com`).")
+                st.error(
+                    f"Gagal menambahkan whitelist: {exc}. Gunakan format domain valid (mis. `contoh.com`).",
+                    title="Domain whitelist tidak valid",
+                )
 
     all_entries = db.get_whitelist_entries()
-    flt1, flt2, flt3 = st.columns([2.6, 1.5, 0.9], vertical_alignment="bottom")
+    flt1, flt2, flt3 = st.columns([2.0, 2.25, 0.75], vertical_alignment="bottom")
     wl_search = flt1.text_input(
         "Filter daftar whitelist",
+        type="search",
         placeholder="Cari domain atau catatan whitelist...",
         key="wl_search_input",
     )
-    src_filter = flt2.selectbox(
-        "Filter Sumber Aturan",
-        ["Semua", "Seed Sistem", "1-Klik", "Manual"],
-        key="wl_source_filter",
-        help="Pisahkan aturan dasar Seed Sistem dari pemulihan 1-Klik dan Manual.",
+    src_filter = (
+        flt2.segmented_control(
+            "Filter sumber aturan",
+            ["Semua", "Seed Sistem", "1-Klik", "Manual"],
+            default="Semua",
+            selection_mode="single",
+            required=True,
+            key="wl_source_filter",
+            help="Pisahkan aturan dasar Seed Sistem dari pemulihan 1-Klik dan Manual.",
+        )
+        or "Semua"
     )
     page_size = 15
 
@@ -1695,7 +1824,10 @@ def _render_whitelist_tab(
     if non_seed:
         with bar_r:
             with st.popover(f"Hapus Non-Seed ({len(non_seed)})", width="stretch"):
-                st.warning(f"Menghapus {len(non_seed)} aturan non-seed pada filter saat ini (aturan Seed Sistem tetap dilindungi).")
+                st.warning(
+                    f"Menghapus {len(non_seed)} aturan non-seed pada filter saat ini (aturan Seed Sistem tetap dilindungi).",
+                    title="Konfirmasi hapus massal",
+                )
                 if st.button("Konfirmasi Hapus Massal", type="primary", key="wl_batch_del_confirm", width="stretch"):
                     for item in non_seed:
                         db.remove_whitelist(item["domain"])
@@ -1723,11 +1855,15 @@ def _render_whitelist_tab(
             with st.popover("Hapus", width="stretch"):
                 if is_seed:
                     st.error(
-                        f"Peringatan: `{entry['domain']}` adalah aturan **Seed Sistem** yang melindungi "
-                        "situs kritikal seperti perbankan atau portal resmi."
+                        f"`{entry['domain']}` adalah aturan **Seed Sistem** yang melindungi "
+                        "situs kritikal seperti perbankan atau portal resmi.",
+                        title="Aturan seed sistem dilindungi",
                     )
                 else:
-                    st.warning(f"Hapus `{entry['domain']}` dari whitelist?")
+                    st.warning(
+                        f"Hapus `{entry['domain']}` dari whitelist?",
+                        title="Konfirmasi hapus entri",
+                    )
                 if st.button(
                     "Konfirmasi Hapus",
                     key=f"confirm_del_wl_{entry['id']}",
@@ -1778,9 +1914,9 @@ def _render_router_guide_tab(cfg: dict, db: FirewallDB) -> None:
         )
         if net_diag.get("warnings"):
             for warn in net_diag["warnings"]:
-                st.warning(warn)
+                st.warning(warn, title="Peringatan antarmuka jaringan")
         else:
-            st.info(f"Router dapat langsung menunjuk ke IPv4 LAN tunggal `{local_ip}` sebagai Primary DNS.")
+            st.caption(f"Router dapat langsung menunjuk ke IPv4 LAN tunggal `{local_ip}` sebagai Primary DNS.")
 
     st.markdown(
         f"""
@@ -1814,7 +1950,6 @@ def _render_benchmark_tab(
 
     bm_json, bm_csv = load_benchmark_bundle(bm_json_path, bm_csv_path)
     if bm_json is not None:
-        db.import_benchmark_json(bm_json_path)
         hl = compute_int8_highlights(bm_json)
 
         k1, k2, k3, k4 = st.columns(4)
@@ -1822,17 +1957,23 @@ def _render_benchmark_tab(
             "Latensi CPU INT8",
             f"{hl['latency_mean_ms']:.4f} ms",
             delta=f"{hl['latency_speedup']:.2f}x vs PyTorch",
+            border=True,
+            height="stretch",
         )
         k2.metric(
             "Sync Throughput",
             f"{hl['sync_throughput_dom_s']:,.0f} dom/s",
             delta=f"{hl['sync_throughput_speedup']:.2f}x · Async {hl['async_throughput_dom_s']:,.0f}",
+            border=True,
+            height="stretch",
         )
         k3.metric(
             "Ukuran Model (INT8)",
             f"{hl['int8_disk_kb']:.1f} KB",
             delta=f"-{hl['disk_savings_pct']:.1f}% vs PyTorch",
             delta_color="inverse",
+            border=True,
+            height="stretch",
         )
         k4.metric(
             f"F1 pages.dev (@ {hl['calibrated_threshold']:.2f})",
@@ -1840,6 +1981,8 @@ def _render_benchmark_tab(
             delta=f"FPR {hl['pages_dev_fpr'] * 100:.2f}% · Tranco {hl['tranco_fpr'] * 100:.2f}%",
             delta_color="off",
             delta_arrow="off",
+            border=True,
+            height="stretch",
         )
 
         backends = bm_json.get("backends", {})
@@ -1882,7 +2025,12 @@ def _render_benchmark_tab(
             )
             _style_plotly_fig(fig_lat, title="Latensi Single-Query CPU (b=1, ms)", height=290, showlegend=True, yaxis_title="ms")
             fig_lat.update_layout(barmode="group")
-            st.plotly_chart(fig_lat, width="stretch")
+            st.plotly_chart(
+                fig_lat,
+                width="stretch",
+                key="bm_latency_chart",
+                alt="Perbandingan latensi rata-rata dan P95 CPU antar backend PyTorch dan OpenVINO",
+            )
 
         with g2:
             fig_tp = go.Figure()
@@ -1900,58 +2048,105 @@ def _render_benchmark_tab(
             )
             _style_plotly_fig(fig_tp, title="Throughput Batch CPU (b=256, dom/s)", height=290, showlegend=True, yaxis_title="dom/s")
             fig_tp.update_layout(barmode="group")
-            st.plotly_chart(fig_tp, width="stretch")
-
-        with st.expander("Ukuran Model & Tabel Evaluasi Lengkap (`benchmark_results.csv`)", expanded=False):
-            fig_disk = px.bar(
-                perf_df,
-                x="Backend",
-                y="Disk Size (KB)",
-                color="Backend",
-                text="Disk Size (KB)",
-                color_discrete_sequence=["#64748B", "#0E6B8A", "#D97706", "#0F766E"],
+            st.plotly_chart(
+                fig_tp,
+                width="stretch",
+                key="bm_throughput_chart",
+                alt="Perbandingan throughput sync dan async batch CPU antara PyTorch dan OpenVINO INT8",
             )
-            _style_plotly_fig(fig_disk, title="Ukuran Artefak Model pada Disk (KB)", height=250, yaxis_title="KB")
-            st.plotly_chart(fig_disk, width="stretch")
 
-            if bm_csv is not None and not bm_csv.empty:
-                f1_col, f2_col = st.columns(2)
-                thr_modes = sorted(bm_csv["threshold_mode"].unique().tolist())
-                sel_thr = f1_col.selectbox("Mode Threshold", thr_modes, index=0)
-                subsets = ["ALL"] + sorted(bm_csv["subset"].unique().tolist())
-                sel_sub = f2_col.selectbox("Subset Evaluasi", subsets, index=0)
-
-                filtered = bm_csv[bm_csv["threshold_mode"] == sel_thr]
-                if sel_sub != "ALL":
-                    filtered = filtered[filtered["subset"] == sel_sub]
-                st.dataframe(filtered, width="stretch", hide_index=True)
-
-        with st.expander("Held-Out Sanity Probe & Error Analysis pages.dev / Tranco"):
-            probe_items = bm_json.get("sanity_probe", {}).get("items", [])
-            if probe_items:
-                st.markdown("**Held-Out Test Split Sanity Probe (`openvino_int8`)**")
-                st.dataframe(pd.DataFrame(probe_items), width="stretch", hide_index=True)
-            pd_err = bm_json.get("pages_dev_error_analysis", {})
-            if pd_err:
-                st.markdown(
-                    f"**Error Analysis `pages.dev`** — FP: `{pd_err.get('fp_count')}/{pd_err.get('total_neg')}`, "
-                    f"FN: `{pd_err.get('fn_count')}/{pd_err.get('total_pos')}`"
+        bm_tbl_exp = st.expander(
+            "Ukuran Model & Tabel Evaluasi Lengkap (`benchmark_results.csv`)",
+            expanded=False,
+            on_change="rerun",
+        )
+        if bm_tbl_exp.open:
+            with bm_tbl_exp:
+                fig_disk = px.bar(
+                    perf_df,
+                    x="Backend",
+                    y="Disk Size (KB)",
+                    color="Backend",
+                    text="Disk Size (KB)",
+                    color_discrete_sequence=["#64748B", "#0E6B8A", "#D97706", "#0F766E"],
                 )
-                if pd_err.get("false_positives"):
-                    st.dataframe(pd.DataFrame(pd_err["false_positives"]), width="stretch", hide_index=True)
-            tr_err = bm_json.get("tranco_error_summary", {})
-            if tr_err:
-                st.markdown(
-                    f"**Error Analysis Tranco** — Total FP: `{tr_err.get('fp_count')}/{tr_err.get('total_tranco_test')}`, "
-                    f"Top 10k FP: `{tr_err.get('top_10k_fp_count')}` "
-                    "(catatan: `jimdofree.com` & `winamp.com` sudah masuk seed whitelist exact-only)"
+                _style_plotly_fig(fig_disk, title="Ukuran Artefak Model pada Disk (KB)", height=250, yaxis_title="KB")
+                st.plotly_chart(
+                    fig_disk,
+                    width="stretch",
+                    key="bm_disk_size_chart",
+                    alt="Perbandingan ukuran file model pada disk dalam kilobyte antar backend",
                 )
-                if tr_err.get("top_10k_fps"):
-                    st.markdown("*Top 10k False Positives*")
-                    st.dataframe(pd.DataFrame(tr_err["top_10k_fps"]), width="stretch", hide_index=True)
-                if tr_err.get("lowest_rank_fps"):
-                    st.markdown("*Sampel FP Rank Terendah di Tranco*")
-                    st.dataframe(pd.DataFrame(tr_err["lowest_rank_fps"]), width="stretch", hide_index=True)
+
+                if bm_csv is not None and not bm_csv.empty:
+                    f1_col, f2_col = st.columns(2)
+                    thr_modes = sorted(bm_csv["threshold_mode"].unique().tolist())
+                    sel_thr = f1_col.selectbox("Mode Threshold", thr_modes, index=0)
+                    subsets = ["ALL"] + sorted(bm_csv["subset"].unique().tolist())
+                    sel_sub = f2_col.selectbox("Subset Evaluasi", subsets, index=0)
+
+                    filtered = bm_csv[bm_csv["threshold_mode"] == sel_thr]
+                    if sel_sub != "ALL":
+                        filtered = filtered[filtered["subset"] == sel_sub]
+                    st.dataframe(
+                        filtered,
+                        width="stretch",
+                        hide_index=True,
+                        alt=f"Tabel metrik evaluasi benchmark Fase 1 untuk mode threshold {sel_thr}",
+                    )
+
+        bm_err_exp = st.expander(
+            "Held-Out Sanity Probe & Error Analysis pages.dev / Tranco",
+            expanded=False,
+            on_change="rerun",
+        )
+        if bm_err_exp.open:
+            with bm_err_exp:
+                probe_items = bm_json.get("sanity_probe", {}).get("items", [])
+                if probe_items:
+                    st.markdown("**Held-Out Test Split Sanity Probe (`openvino_int8`)**")
+                    st.dataframe(
+                        pd.DataFrame(probe_items),
+                        width="stretch",
+                        hide_index=True,
+                        alt="Hasil uji sanity probe openvino_int8 pada sampel domain uji terpisah",
+                    )
+                pd_err = bm_json.get("pages_dev_error_analysis", {})
+                if pd_err:
+                    st.markdown(
+                        f"**Error Analysis `pages.dev`** — FP: `{pd_err.get('fp_count')}/{pd_err.get('total_neg')}`, "
+                        f"FN: `{pd_err.get('fn_count')}/{pd_err.get('total_pos')}`"
+                    )
+                    if pd_err.get("false_positives"):
+                        st.dataframe(
+                            pd.DataFrame(pd_err["false_positives"]),
+                            width="stretch",
+                            hide_index=True,
+                            alt="Daftar false positive pada subset subdomain pages.dev",
+                        )
+                tr_err = bm_json.get("tranco_error_summary", {})
+                if tr_err:
+                    st.markdown(
+                        f"**Error Analysis Tranco** — Total FP: `{tr_err.get('fp_count')}/{tr_err.get('total_tranco_test')}`, "
+                        f"Top 10k FP: `{tr_err.get('top_10k_fp_count')}` "
+                        "(catatan: `jimdofree.com` & `winamp.com` sudah masuk seed whitelist exact-only)"
+                    )
+                    if tr_err.get("top_10k_fps"):
+                        st.markdown("*Top 10k False Positives*")
+                        st.dataframe(
+                            pd.DataFrame(tr_err["top_10k_fps"]),
+                            width="stretch",
+                            hide_index=True,
+                            alt="Daftar false positive dari 10 ribu domain teratas Tranco",
+                        )
+                    if tr_err.get("lowest_rank_fps"):
+                        st.markdown("*Sampel FP Rank Terendah di Tranco*")
+                        st.dataframe(
+                            pd.DataFrame(tr_err["lowest_rank_fps"]),
+                            width="stretch",
+                            hide_index=True,
+                            alt="Sampel domain Tranco peringkat populer yang memicu false positive",
+                        )
     else:
         st.warning(f"File benchmark belum ditemukan di `{bm_json_path}`.")
 
@@ -1964,30 +2159,50 @@ def _render_benchmark_tab(
         if audit_data and audit_data.get("status") in ("ok", "partial"):
             ext_a = audit_data.get("external_dorkly_audit") or {}
             loc_a = audit_data.get("local_heldout_audit") or {}
-            st.info(
+            st.caption(
                 "Konteks Lapisan Pertahanan: Recall model leksikal Dorkly (`35.33%`) mencerminkan dominasi domain "
-                "stealth tanpa kata kunci judi (`77.67%` dari FN) — segmen ini memang ditangani oleh Radar "
+                "stealth tanpa kata kunci judi (`77.67%` dari FN) — segmen ini ditangani oleh Radar "
                 "Sandbox, Visual Embedding, dan Graph Chokepoint Takedown, bukan menaikkan blokir agresif di DNS."
             )
             a1, a2, a3, a4 = st.columns(4)
             if ext_a:
                 near_b = ext_a.get("near_threshold_band_0_70_to_0_89", {})
                 inst_b = ext_a.get("institutional_guardrail_separation", {})
-                a1.metric("External Recall (Dorkly)", f"{ext_a.get('overall_recall_pct', 0):.2f}%")
-                a2.metric("Strict Unseen Recall", f"{ext_a.get('strict_unseen_recall_pct', 0):.2f}%")
+                a1.metric(
+                    "External recall (Dorkly)",
+                    f"{ext_a.get('overall_recall_pct', 0):.2f}%",
+                    delta="Tanpa latih ulang",
+                    delta_color="off",
+                    delta_arrow="off",
+                    border=True,
+                    height="stretch",
+                )
+                a2.metric(
+                    "Strict unseen recall",
+                    f"{ext_a.get('strict_unseen_recall_pct', 0):.2f}%",
+                    delta="Domain baru",
+                    delta_color="off",
+                    delta_arrow="off",
+                    border=True,
+                    height="stretch",
+                )
                 a3.metric(
-                    "Near-Threshold [0.70, 0.89)",
+                    "Near-threshold [0.70, 0.89)",
                     f"{near_b.get('overall_count', 0):,}",
                     delta=f"Plafon Eskalasi {near_b.get('potential_escalated_recall_ceiling_pct', 0):.2f}%",
                     delta_color="off",
                     delta_arrow="off",
+                    border=True,
+                    height="stretch",
                 )
                 a4.metric(
-                    f"Guardrail Institusi ({inst_b.get('threshold', 0.97):.2f})",
+                    f"Guardrail institusi ({inst_b.get('threshold', 0.97):.2f})",
                     f"{inst_b.get('total_domains', 0)} domain",
                     delta=f"DNS blocked: {inst_b.get('dns_blocked_count', 0)}",
                     delta_color="off",
                     delta_arrow="off",
+                    border=True,
+                    height="stretch",
                 )
                 st.markdown(
                     render_threshold_ruler_html(
@@ -1999,13 +2214,34 @@ def _render_benchmark_tab(
                     unsafe_allow_html=True,
                 )
             elif loc_a:
-                a1.metric("Local pages.dev F1", f"{loc_a.get('pages_dev', {}).get('f1', 0):.4f}")
-                a2.metric("Local pages.dev Near [0.70,0.89)", f"{loc_a.get('pages_dev_near_threshold_count') or 0}")
+                a1.metric(
+                    "Local pages.dev F1",
+                    f"{loc_a.get('pages_dev', {}).get('f1', 0):.4f}",
+                    delta="Ambang 0.89",
+                    delta_color="off",
+                    delta_arrow="off",
+                    border=True,
+                    height="stretch",
+                )
+                a2.metric(
+                    "Local pages.dev near [0.70,0.89)",
+                    f"{loc_a.get('pages_dev_near_threshold_count') or 0}",
+                    delta="Pita eskalasi",
+                    delta_color="off",
+                    delta_arrow="off",
+                    border=True,
+                    height="stretch",
+                )
 
             mat = audit_data.get("recommended_mitigation_matrix") or []
             if mat:
                 st.markdown("**Matriks Mitigasi Lapisan Lanjutan & Responsible AI**")
-                st.dataframe(pd.DataFrame(mat), width="stretch", hide_index=True)
+                st.dataframe(
+                    pd.DataFrame(mat),
+                    width="stretch",
+                    hide_index=True,
+                    alt="Matriks mitigasi kelemahan model leksikal per kategori risiko dan lapisan pertahanan",
+                )
         else:
             st.caption("Jalankan `python scripts/audit_weaknesses.py` untuk membuat ringkasan audit.")
 
@@ -2027,7 +2263,7 @@ def _render_benchmark_tab(
             f"Zero PII (tanpa client_ip) · Domain institusi (`*.go.id`/`*.ac.id` @ `>= {prot_thr:.2f}`) "
             "dijaga agar tidak dilabeli judol penuh."
         )
-        with st.form("curated_feedback_stage_form", clear_on_submit=True):
+        with st.form("curated_feedback_stage_form", clear_on_submit=False):
             cf1, cf2, cf3 = st.columns([2.3, 1.8, 2.1], vertical_alignment="bottom")
             cf_dom = cf1.text_input(
                 "Domain Kandidat Kurasi",
@@ -2066,6 +2302,7 @@ def _render_benchmark_tab(
                         f"`{staged['domain']}` dicatat dengan status `{staged['review_status']}` "
                         f"(label: `{CURATION_LABEL_NAMES.get(staged['feedback_label'], staged['feedback_label'])}`).",
                     )
+                    st.session_state["palang_clear_keys"] = ["cf_dom_in", "cf_note_in"]
                     st.rerun()
                 except ValueError as exc:
                     st.error(f"Gagal mencatat kurasi: {exc}")
@@ -2098,6 +2335,7 @@ def _render_benchmark_tab(
                 fb_df[show_fb_cols],
                 width="stretch",
                 hide_index=True,
+                alt=f"Daftar {len(fb_df)} kandidat kurasi feedback offline berstatus human-in-the-loop",
                 column_config={
                     "id": st.column_config.NumberColumn("ID", width="small"),
                     "domain": st.column_config.TextColumn("Domain", width="medium"),
@@ -2341,12 +2579,16 @@ def _render_chokepoints_tab(cfg: dict) -> None:
         delta=f"{hl['raw_strong_clusters']:,} klaster",
         delta_color="off",
         delta_arrow="off",
+        border=True,
+        height="stretch",
     )
     k2.metric(
         "LCC Core Sesudah",
         f"{hl['core_lcc']:,}",
         delta=f"-{hl['lcc_reduction_core_pct']:.1f}% · {hl['core_clusters']:,} klaster",
         delta_color="inverse",
+        border=True,
+        height="stretch",
     )
     k3.metric(
         "Edge Beracun Disaring",
@@ -2354,6 +2596,8 @@ def _render_chokepoints_tab(cfg: dict) -> None:
         delta="Poisoned pivots disaring",
         delta_color="off",
         delta_arrow="off",
+        border=True,
+        height="stretch",
     )
     k4.metric(
         "Cakupan Top 100 Tracker",
@@ -2361,6 +2605,8 @@ def _render_chokepoints_tab(cfg: dict) -> None:
         delta=f"{hl['top_k_tracker_coverage_domains']:,} domain",
         delta_color="off",
         delta_arrow="off",
+        border=True,
+        height="stretch",
     )
 
     stage_labels = {
@@ -2397,7 +2643,12 @@ def _render_chokepoints_tab(cfg: dict) -> None:
             color_discrete_sequence=["#64748B", "#B91C1C", "#D97706", "#0E6B8A", "#0F766E"],
         )
         _style_plotly_fig(fig_lcc, title="Penyusutan LCC Sebelum vs Sesudah Denoising", height=300, xaxis_title="", yaxis_title="LCC")
-        st.plotly_chart(fig_lcc, width="stretch")
+        st.plotly_chart(
+            fig_lcc,
+            width="stretch",
+            key="gi_lcc_chart",
+            alt="Penyusutan ukuran klaster terbesar LCC melalui tahapan graph denoising",
+        )
 
     with c_right:
         fig_clu = px.bar(
@@ -2409,7 +2660,12 @@ def _render_chokepoints_tab(cfg: dict) -> None:
             color_discrete_sequence=["#64748B", "#B91C1C", "#D97706", "#0E6B8A", "#0F766E"],
         )
         _style_plotly_fig(fig_clu, title="Pemisahan Klaster Sindikat Bersih", height=300, xaxis_title="", yaxis_title="Klaster")
-        st.plotly_chart(fig_clu, width="stretch")
+        st.plotly_chart(
+            fig_clu,
+            width="stretch",
+            key="gi_clusters_chart",
+            alt="Pertambahan jumlah klaster sindikat bersih setelah penghapusan pivot beracun",
+        )
 
     bridge_demo = gd_data.get("bridge_demo_subgraph", {})
     if bridge_demo.get("nodes"):
@@ -2423,23 +2679,41 @@ def _render_chokepoints_tab(cfg: dict) -> None:
                 _build_bridge_graph_fig(bridge_demo, show_after=False),
                 width="stretch",
                 key="gi_bridge_before",
+                alt="Subgraf sebelum denoising memperlihatkan keruntuhan klaster akibat pivot beracun",
             )
         with b2:
             st.plotly_chart(
                 _build_bridge_graph_fig(bridge_demo, show_after=True),
                 width="stretch",
                 key="gi_bridge_after",
+                alt="Subgraf sesudah denoising memisahkan klaster sindikat secara bersih",
             )
 
-    with st.expander("Audit Poisoned Pivots & Perbandingan Klaster Mentah (`SYN-1F96161981`)"):
-        audit_rows = gd_data.get("poisoned_pivot_audit", [])
-        if audit_rows:
-            st.markdown("**Pivot Beracun yang Disaring (`ln.run`, `#`, `your-verification-code`, `gambleaware.org`, dll.)**")
-            st.dataframe(pd.DataFrame(audit_rows), width="stretch", hide_index=True)
-        syn_top = gd_data.get("raw_syndicates_top10", [])
-        if syn_top:
-            st.markdown("**Top 10 Klaster Mentah `syndicates.csv` Sebelum Pembersihan Lintas-Graf**")
-            st.dataframe(pd.DataFrame(syn_top), width="stretch", hide_index=True)
+    gp_exp = st.expander(
+        "Audit Poisoned Pivots & Perbandingan Klaster Mentah (`SYN-1F96161981`)",
+        expanded=False,
+        on_change="rerun",
+    )
+    if gp_exp.open:
+        with gp_exp:
+            audit_rows = gd_data.get("poisoned_pivot_audit", [])
+            if audit_rows:
+                st.markdown("**Pivot Beracun yang Disaring (`ln.run`, `#`, `your-verification-code`, `gambleaware.org`, dll.)**")
+                st.dataframe(
+                    pd.DataFrame(audit_rows),
+                    width="stretch",
+                    hide_index=True,
+                    alt="Audit daftar pivot beracun yang disaring untuk mencegah super-cluster collapse",
+                )
+            syn_top = gd_data.get("raw_syndicates_top10", [])
+            if syn_top:
+                st.markdown("**Top 10 Klaster Mentah `syndicates.csv` Sebelum Pembersihan Lintas-Graf**")
+                st.dataframe(
+                    pd.DataFrame(syn_top),
+                    width="stretch",
+                    hide_index=True,
+                    alt="Sepuluh klaster sindikat mentah terbesar sebelum pembersihan graf",
+                )
 
     st.divider()
     _render_section_heading("Ranking Top 100 Chokepoints Infrastruktur Bandar", "shield-alert")
@@ -2460,6 +2734,7 @@ def _render_chokepoints_tab(cfg: dict) -> None:
     )
     cp_search = sel_col2.text_input(
         "Cari nilai chokepoint / domain sampel / ASN",
+        type="search",
         placeholder="contoh: ua-39467830, 209.74.68.3, lc_15937692",
         key="gi_search",
     )
@@ -2493,7 +2768,12 @@ def _render_chokepoints_tab(cfg: dict) -> None:
             labels={"domain_count": "Jumlah Domain", "chokepoint_value": "Chokepoint", "impact_score": "Skor Dampak"},
         )
         _style_plotly_fig(fig_top, title=f"Top 15 Chokepoint — {sel_label}", height=360, xaxis_title="Jumlah Domain Terhubung", yaxis_title="")
-        st.plotly_chart(fig_top, width="stretch", key=f"gi_bar_{cat_key}")
+        st.plotly_chart(
+            fig_top,
+            width="stretch",
+            key=f"gi_bar_{cat_key}",
+            alt=f"Lima belas titik cekik teratas pada kategori {sel_label} berdasarkan jumlah domain terhubung",
+        )
 
         if cat_key == "tracker_id" and "cumulative_coverage_pct" in disp_df.columns:
             fig_cov = px.line(
@@ -2510,7 +2790,12 @@ def _render_chokepoints_tab(cfg: dict) -> None:
                 xaxis_title="Peringkat tracker_id",
                 yaxis_title="Cakupan Domain (%)",
             )
-            st.plotly_chart(fig_cov, width="stretch", key="gi_tracker_cov")
+            st.plotly_chart(
+                fig_cov,
+                width="stretch",
+                key="gi_tracker_cov",
+                alt=f"Kurva cakupan kumulatif Top {len(disp_df)} tracker_id mencapai {hl['top_k_tracker_coverage_pct']:.2f}% domain",
+            )
 
         show_cols = [
             c
@@ -2538,7 +2823,12 @@ def _render_chokepoints_tab(cfg: dict) -> None:
             view_df["sample_domains"] = view_df["sample_domains"].map(
                 lambda x: ", ".join(x[:4]) if isinstance(x, list) else str(x)
             )
-        st.dataframe(view_df, width="stretch", hide_index=True)
+        st.dataframe(
+            view_df,
+            width="stretch",
+            hide_index=True,
+            alt=f"Tabel Top {len(view_df)} chokepoint sindikat untuk kategori {sel_label}",
+        )
 
         with st.expander("Buat Draf Takedown dari Chokepoint Terpilih", expanded=False):
             options_map = {
@@ -2579,7 +2869,7 @@ def _render_chokepoints_tab(cfg: dict) -> None:
 
 def _render_takedown_tab(cfg: dict) -> None:
     _render_section_heading("Draf Bukti Siap Tinjau Manusia", "file-shield")
-    st.info("Kontrol Human-in-the-Loop Ketat Aktif — persetujuan reviewer wajib sebelum kirim atau ekspor.")
+    st.caption("Kontrol Human-in-the-Loop Ketat Aktif — persetujuan reviewer wajib sebelum kirim atau ekspor.")
 
     agent = TakedownDraftAgent.from_config(PROJECT_ROOT / DEFAULT_CONFIG_PATH)
     all_drafts = agent.list_drafts()
@@ -2594,16 +2884,16 @@ def _render_takedown_tab(cfg: dict) -> None:
     )
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Total Draf", f"{n_total}")
-    m2.metric("Menunggu Review", f"{n_pending}")
-    m3.metric("Disetujui (Siap Kirim)", f"{n_approved}")
-    m4.metric("Terkirim / Ekspor Offline", f"{n_dispatched}")
+    m1.metric("Total Draf", f"{n_total}", border=True, height="stretch")
+    m2.metric("Menunggu Review", f"{n_pending}", border=True, height="stretch")
+    m3.metric("Disetujui (Siap Kirim)", f"{n_approved}", border=True, height="stretch")
+    m4.metric("Terkirim / Ekspor Offline", f"{n_dispatched}", border=True, height="stretch")
 
     paths = cfg.get("paths", {})
     cp_path = PROJECT_ROOT / paths.get("chokepoints_json", "data/processed/chokepoints_summary.json")
     with st.expander("Buat Draf Baru dari Top Chokepoints"):
-        if cp_path.exists():
-            cp_data = json.loads(cp_path.read_text(encoding="utf-8"))
+        if cp_path.is_file():
+            cp_data = _read_json_cached(*_file_cache_key(cp_path)) or {}
             top_rows = cp_data.get("top_overall", [])[:25]
             if top_rows:
                 with st.form("td_create_form", clear_on_submit=False):
@@ -2731,7 +3021,8 @@ def _render_takedown_tab(cfg: dict) -> None:
             f'<div><div class="palang-im-lbl">Total Domain Bukti</div><div class="palang-im-val">{pkt["total_domains"]}</div></div>'
             f'<div><div class="palang-im-lbl">Domain *.pages.dev</div><div class="palang-im-val">{pkt["pages_dev_count"]} ({pkt["pages_dev_share_pct"]}%)</div></div>'
             f'<div><div class="palang-im-lbl">HTML SHA-256 Unik</div><div class="palang-im-val">{pkt["unique_html_sha256_count"]} ({pkt["polymorphism_ratio_pct"]}%)</div></div>'
-            f'<div><div class="palang-im-lbl">Rata-rata Risk Score</div><div class="palang-im-val">{pkt["avg_risk_score"]}/100</div></div>'
+            f'<div><div class="palang-im-lbl">Rata-rata Risk Score (0-1)</div><div class="palang-im-val">{float(pkt["avg_risk_score"]) / 100.0:.4f}</div>'
+            f'<div class="palang-im-sub">Setara {pkt["avg_risk_score"]}/100 (skala paket)</div></div>'
             "</div>",
             unsafe_allow_html=True,
         )
@@ -2739,7 +3030,8 @@ def _render_takedown_tab(cfg: dict) -> None:
         if guard["recipient_is_invalid"]:
             st.warning(
                 f"Penerima saat ini adalah alamat placeholder `{guard['recipient']}` (`.invalid`). "
-                "Ganti ke email abuse/takedown terverifikasi sebelum mengirim keluar."
+                "Ganti ke email abuse/takedown terverifikasi sebelum mengirim keluar.",
+                title="Alamat penerima placeholder",
             )
 
         st.markdown("### Keputusan Reviewer Manusia")
@@ -2796,124 +3088,151 @@ def _render_takedown_tab(cfg: dict) -> None:
                 except ValueError as exc:
                     st.error(f"Gagal menolak draf: {exc}")
 
-        st.markdown("### Pengiriman Terkontrol & Ekspor Final")
         is_approved = guard["is_approved"]
         if not is_approved:
             st.caption(
                 "Prasyarat HITL: Setujui draf di atas (`APPROVED`) terlebih dahulu untuk membuka kanal pengiriman dan unduhan final."
             )
+        else:
+            st.markdown("### Pengiriman Terkontrol & Ekspor Final")
+            d1, d2, d3 = st.columns([1.95, 2.35, 1.2], vertical_alignment="bottom")
+            channel = (
+                d1.segmented_control(
+                    "Kanal Pengiriman",
+                    ["offline", "smtp", "gmail_draft", "webhook"],
+                    default="offline",
+                    selection_mode="single",
+                    required=True,
+                    key="td_channel",
+                )
+                or "offline"
+            )
+            confirm_hitl = d2.checkbox(
+                "Saya mengonfirmasi telah meninjau bukti dan menyetujui pengiriman/ekspor ini.",
+                value=False,
+                key="td_confirm_hitl",
+            )
+            if d3.button(
+                "Eksekusi Kanal",
+                width="stretch",
+                key="td_send_btn",
+            ):
+                if not confirm_hitl:
+                    st.warning("Centang kotak konfirmasi peninjauan bukti sebelum menekan Eksekusi Kanal.")
+                else:
+                    try:
+                        res = agent.send_draft(
+                            draft["draft_id"],
+                            channel=channel,
+                            confirm_human_approval=confirm_hitl,
+                        )
+                        _push_flash("success", f"Eksekusi selesai! Status terbaru: `{res['status']}`.")
+                        st.rerun()
+                    except HumanApprovalRequiredError as exc:
+                        st.error(str(exc), title="Persetujuan manusia diperlukan")
+                    except Exception as exc:
+                        st.error(f"Gagal eksekusi: {exc}", title="Eksekusi kanal gagal")
 
-        d1, d2, d3 = st.columns([1.35, 2.85, 1.3], vertical_alignment="bottom")
-        channel = d1.selectbox(
-            "Kanal Pengiriman",
-            ["offline", "smtp", "gmail_draft", "webhook"],
-            key="td_channel",
-            disabled=not is_approved,
-        )
-        confirm_hitl = d2.checkbox(
-            "Saya mengonfirmasi telah meninjau bukti dan menyetujui pengiriman/ekspor ini.",
-            value=False,
-            key="td_confirm_hitl",
-            disabled=not is_approved,
-        )
-        if d3.button(
-            "Eksekusi Kanal",
-            disabled=not is_approved,
-            width="stretch",
-            key="td_send_btn",
-        ):
-            if not confirm_hitl:
-                st.warning("Centang kotak konfirmasi peninjauan bukti sebelum menekan Eksekusi Kanal.")
-            else:
-                try:
-                    res = agent.send_draft(
-                        draft["draft_id"],
-                        channel=channel,
-                        confirm_human_approval=confirm_hitl,
-                    )
-                    _push_flash("success", f"Eksekusi selesai! Status terbaru: `{res['status']}`.")
-                    st.rerun()
-                except HumanApprovalRequiredError as exc:
-                    st.error(str(exc))
-                except Exception as exc:
-                    st.error(f"Gagal eksekusi: {exc}")
-
-        dl1, dl2, dl3 = st.columns(3)
-        rendered_dl = render_draft_email(
-            pkt,
-            recipient=draft["recipient"],
-            sender=draft.get("sender", "palang-in-abuse@localhost"),
-            approved_by=draft.get("approved_by"),
-            approved_at=draft.get("approved_at"),
-        )
-        dl1.download_button(
-            "Unduh Final .eml",
-            data=rendered_dl["eml_bytes"],
-            file_name=f"{draft['draft_id']}.eml",
-            mime="message/rfc822",
-            disabled=not is_approved,
-            width="stretch",
-        )
-        dl2.download_button(
-            "Unduh Laporan .md",
-            data=draft["body_markdown"],
-            file_name=f"{draft['draft_id']}.md",
-            mime="text/markdown",
-            disabled=not is_approved,
-            width="stretch",
-        )
-        dl3.download_button(
-            "Unduh Paket .json",
-            data=json.dumps(draft, indent=2),
-            file_name=f"{draft['draft_id']}.json",
-            mime="application/json",
-            disabled=not is_approved,
-            width="stretch",
-        )
-
-    # COLLAPSIBLE DEFANGED EVIDENCE PANEL (below primary decision card)
-    with st.expander("Rincian Bukti Ter-defang (Aman Diklik — Tautan Dinonaktifkan)", expanded=False):
-        st.caption(
-            f"SHA-256 Paket: `{pkt['evidence_bundle_sha256']}` · Seluruh URL eksternal di-defang menjadi `hxxps://`."
-        )
-        ev_mode = st.radio(
-            "Format Rincian Bukti",
-            [
-                "Ringkasan Laporan (Ter-defang)",
-                "Tabel Bukti Domain",
-                "Raw RFC 5322 (.eml)",
-                "JSON Paket",
-            ],
-            horizontal=True,
-            key="td_ev_view",
-        )
-        if ev_mode == "Ringkasan Laporan (Ter-defang)":
-            defanged_md = defang_evidence_markdown(draft["body_markdown"])
-            with st.container(height=360):
-                st.markdown(defanged_md)
-        elif ev_mode == "Tabel Bukti Domain":
-            ev_items = pkt.get("evidence_items", [])
-            if ev_items:
-                ev_df = pd.DataFrame(ev_items).copy()
-                if "screenshot_url" in ev_df.columns:
-                    ev_df["screenshot_url"] = ev_df["screenshot_url"].map(_defang_url)
-                st.dataframe(ev_df, width="stretch", hide_index=True)
-        elif ev_mode == "Raw RFC 5322 (.eml)":
-            rendered = render_draft_email(
+            dl1, dl2, dl3 = st.columns(3)
+            rendered_dl = render_draft_email(
                 pkt,
                 recipient=draft["recipient"],
                 sender=draft.get("sender", "palang-in-abuse@localhost"),
                 approved_by=draft.get("approved_by"),
                 approved_at=draft.get("approved_at"),
             )
-            st.code(_defang_url(rendered["eml_bytes"].decode("utf-8", errors="replace")), language="text")
-        else:
-            st.json(pkt)
+            dl1.download_button(
+                "Unduh Final .eml",
+                data=rendered_dl["eml_bytes"],
+                file_name=f"{draft['draft_id']}.eml",
+                mime="message/rfc822",
+                width="stretch",
+            )
+            dl2.download_button(
+                "Unduh Laporan .md",
+                data=draft["body_markdown"],
+                file_name=f"{draft['draft_id']}.md",
+                mime="text/markdown",
+                width="stretch",
+            )
+            dl3.download_button(
+                "Unduh Paket .json",
+                data=json.dumps(draft, indent=2),
+                file_name=f"{draft['draft_id']}.json",
+                mime="application/json",
+                width="stretch",
+            )
 
-    with st.expander("Audit Log Takedown Agent (Human-in-the-Loop)"):
-        audit = agent.get_audit_log(limit=50)
-        if audit:
-            st.dataframe(pd.DataFrame(audit), width="stretch", hide_index=True)
+    # COLLAPSIBLE DEFANGED EVIDENCE PANEL (below primary decision card)
+    td_ev_exp = st.expander(
+        "Rincian Bukti Ter-defang (Aman Diklik — Tautan Dinonaktifkan)",
+        expanded=False,
+        on_change="rerun",
+    )
+    if td_ev_exp.open:
+        with td_ev_exp:
+            st.caption(
+                f"SHA-256 Paket: `{pkt['evidence_bundle_sha256']}` · Seluruh URL eksternal di-defang menjadi `hxxps://`."
+            )
+            ev_mode = (
+                st.segmented_control(
+                    "Format Rincian Bukti",
+                    [
+                        "Ringkasan Laporan (Ter-defang)",
+                        "Tabel Bukti Domain",
+                        "Raw RFC 5322 (.eml)",
+                        "JSON Paket",
+                    ],
+                    default="Ringkasan Laporan (Ter-defang)",
+                    selection_mode="single",
+                    required=True,
+                    key="td_ev_view",
+                )
+                or "Ringkasan Laporan (Ter-defang)"
+            )
+            if ev_mode == "Ringkasan Laporan (Ter-defang)":
+                defanged_md = defang_evidence_markdown(draft["body_markdown"])
+                with st.container(height=360):
+                    st.markdown(defanged_md)
+            elif ev_mode == "Tabel Bukti Domain":
+                ev_items = pkt.get("evidence_items", [])
+                if ev_items:
+                    ev_df = pd.DataFrame(ev_items).copy()
+                    if "screenshot_url" in ev_df.columns:
+                        ev_df["screenshot_url"] = ev_df["screenshot_url"].map(_defang_url)
+                    st.dataframe(
+                        ev_df,
+                        width="stretch",
+                        hide_index=True,
+                        alt=f"Tabel bukti ter-defang berisi {len(ev_df)} domain dalam paket {draft['draft_id']}",
+                    )
+            elif ev_mode == "Raw RFC 5322 (.eml)":
+                rendered = render_draft_email(
+                    pkt,
+                    recipient=draft["recipient"],
+                    sender=draft.get("sender", "palang-in-abuse@localhost"),
+                    approved_by=draft.get("approved_by"),
+                    approved_at=draft.get("approved_at"),
+                )
+                st.code(_defang_url(rendered["eml_bytes"].decode("utf-8", errors="replace")), language="text")
+            else:
+                st.json(pkt)
+
+    td_audit_exp = st.expander(
+        "Audit Log Takedown Agent (Human-in-the-Loop)",
+        expanded=False,
+        on_change="rerun",
+    )
+    if td_audit_exp.open:
+        with td_audit_exp:
+            audit = agent.get_audit_log(limit=50)
+            if audit:
+                st.dataframe(
+                    pd.DataFrame(audit),
+                    width="stretch",
+                    hide_index=True,
+                    alt="Jejak audit aksi persetujuan, penolakan, dan pengiriman draf takedown",
+                )
 
 
 def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> None:
@@ -2939,15 +3258,34 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
 
     if sub_view == "CertStream Radar":
         cs_data = bundle.get("certstream")
+        cs_thr = float(dns_cfg.get("risk_threshold", 0.89))
         m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Domain Dipindai", f"{hl['cs_scored']:,}")
-        m2.metric("Berisiko Diblokir", f"{hl['cs_blocked']:,}")
+        m1.metric(
+            "Domain Dipindai",
+            f"{hl['cs_scored']:,}",
+            delta="Sertifikat unik",
+            delta_color="off",
+            delta_arrow="off",
+            border=True,
+            height="stretch",
+        )
+        m2.metric(
+            "Berisiko Diblokir",
+            f"{hl['cs_blocked']:,}",
+            delta=f"Ambang {cs_thr:.2f}",
+            delta_color="off",
+            delta_arrow="off",
+            border=True,
+            height="stretch",
+        )
         m3.metric(
             "*.pages.dev Terpantau",
             f"{hl['cs_pages_dev_total']:,}",
-            delta=f"{hl['cs_pages_dev_blocked']} diblokir" if hl["cs_pages_dev_total"] else None,
+            delta=f"{hl['cs_pages_dev_blocked']} diblokir",
             delta_color="off",
             delta_arrow="off",
+            border=True,
+            height="stretch",
         )
         m4.metric(
             "Antrean Sandbox",
@@ -2955,6 +3293,8 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
             delta=f"{hl['cs_mean_ms']:.2f} ms/dom",
             delta_color="off",
             delta_arrow="off",
+            border=True,
+            height="stretch",
         )
 
         ctl1, ctl2, ctl3 = st.columns([2.2, 1.1, 1.8], vertical_alignment="bottom")
@@ -2989,6 +3329,7 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                     ),
                     classifier=classifier,
                 )
+            _read_json_cached.clear()
             _push_flash("success", f"Simulasi CertStream replay selesai ({replay_limit} domain).")
             st.rerun()
 
@@ -3017,7 +3358,12 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                     color_discrete_map={"BLOCKED": "#B91C1C", "ALLOWED": "#0F766E", "WHITELISTED": "#0E6B8A"},
                 )
                 _style_plotly_fig(fig_act, title="Keputusan Radar CertStream (OpenVINO INT8)", height=285, xaxis_title="", yaxis_title="Jumlah")
-                st.plotly_chart(fig_act, width="stretch", key="rs_cs_act_chart")
+                st.plotly_chart(
+                    fig_act,
+                    width="stretch",
+                    key="rs_cs_act_chart",
+                    alt="Distribusi keputusan pemindaian CertStream menurut status blokir, izin, dan whitelist",
+                )
             with ch_r:
                 fig_hist = px.histogram(
                     ev_df,
@@ -3029,13 +3375,23 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                 fig_hist.add_vline(x=float(cs_data.get("threshold", 0.89)), line_dash="dash", line_color="#B91C1C")
                 fig_hist.add_vline(x=float(radar_cfg.get("sandbox_queue_near_threshold_min_score", 0.70)), line_dash="dot", line_color="#D97706")
                 _style_plotly_fig(fig_hist, title="Distribusi Skor Risiko Domain CertStream", height=285, showlegend=True, xaxis_title="Skor Risiko", yaxis_title="Domain")
-                st.plotly_chart(fig_hist, width="stretch", key="rs_cs_hist_chart")
+                st.plotly_chart(
+                    fig_hist,
+                    width="stretch",
+                    key="rs_cs_hist_chart",
+                    alt="Histogram skor risiko domain CertStream beserta garis ambang 0.70 dan 0.89",
+                )
 
             queue_rows = cs_data.get("sandbox_queue", [])
             if queue_rows:
                 st.markdown("### Antrean Domain Prioritas ke Playwright Sandbox")
                 q_cols = [c for c in ["domain", "action", "risk_score", "is_pages_dev", "is_wildcard", "queue_reason", "issuer"] if c in queue_rows[0]]
-                st.dataframe(pd.DataFrame(queue_rows)[q_cols].head(20), width="stretch", hide_index=True)
+                st.dataframe(
+                    pd.DataFrame(queue_rows)[q_cols].head(20),
+                    width="stretch",
+                    hide_index=True,
+                    alt="Antrean domain prioritas dari CertStream untuk inspeksi Playwright Sandbox",
+                )
 
                 # Cross-tab bridge bar: CertStream -> Sandbox or Curation (pre-fill only, no live exec)
                 sb_data_check = bundle.get("sandbox") or {}
@@ -3075,21 +3431,30 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                             flash_msg=f"Domain `{pick_q}` sudah diisi di tab Benchmark, Kurasi & Demo -> Kurasi Feedback Offline.",
                         )
 
-            with st.expander("Log Lengkap Event CertStream"):
-                show_cols = [c for c in ["domain", "raw_domain", "action", "risk_score", "is_pages_dev", "whitelisted", "inference_ms", "issuer"] if c in ev_df.columns]
-                st.dataframe(ev_df[show_cols], width="stretch", hide_index=True)
+            cs_log_exp = st.expander("Log Lengkap Event CertStream", expanded=False, on_change="rerun")
+            if cs_log_exp.open:
+                with cs_log_exp:
+                    show_cols = [c for c in ["domain", "raw_domain", "action", "risk_score", "is_pages_dev", "whitelisted", "inference_ms", "issuer"] if c in ev_df.columns]
+                    st.dataframe(
+                        ev_df[show_cols],
+                        width="stretch",
+                        hide_index=True,
+                        alt=f"Log lengkap {len(ev_df)} event penerbitan sertifikat CertStream",
+                    )
         else:
             st.warning("Belum ada data `certstream_events.json`. Klik tombol simulasi di atas untuk membuatnya.")
 
     elif sub_view == "Playwright Sandbox":
         sb_data = bundle.get("sandbox")
         s1, s2, s3, s4 = st.columns(4)
-        s1.metric("Halaman Dianalisis", f"{hl['sb_analyzed']}")
-        s2.metric("HTML SHA-256 Unik", f"{hl['sb_unique_sha']} / {hl['sb_analyzed']}")
-        s3.metric("Domain Stealth Terdeteksi", f"{hl['sb_stealth']}")
+        s1.metric("Halaman Dianalisis", f"{hl['sb_analyzed']}", border=True, height="stretch")
+        s2.metric("HTML SHA-256 Unik", f"{hl['sb_unique_sha']} / {hl['sb_analyzed']}", border=True, height="stretch")
+        s3.metric("Domain Stealth Terdeteksi", f"{hl['sb_stealth']}", border=True, height="stretch")
         s4.metric(
             "Batas Keamanan Sandbox",
             f"{int(radar_cfg.get('playwright_timeout_ms', 15000)) // 1000}s / {radar_cfg.get('max_redirects', 10)} hop",
+            border=True,
+            height="stretch",
         )
 
         sb_c1, sb_c2 = st.columns([3.2, 1.4], vertical_alignment="center")
@@ -3102,6 +3467,7 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                     output_json=_resolve_project_file(paths.get("sandbox_reports_json", "data/processed/radar_sandbox/sandbox_reports.json")),
                     classifier=classifier,
                 )
+            _read_json_cached.clear()
             _push_flash("success", "Laporan & screenshot mock Playwright Sandbox diperbarui.")
             st.rerun()
 
@@ -3117,17 +3483,20 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                 lex_thr = float(rep.get("lexical_threshold", 0.89))
                 if rep.get("is_stealth_domain"):
                     st.error(
-                        f"**DOMAIN STEALTH TERDETEKSI** — Skor nama leksikal rendah "
-                        f"(`{lex_score:.4f} < {lex_thr:.2f}`), "
-                        f"namun muatan & redirect berisiko (`stealth_score={rep.get('stealth_score', 0):.2f}`)."
+                        f"Skor nama leksikal rendah (`{lex_score:.4f} < {lex_thr:.2f}`), "
+                        f"namun muatan & redirect berisiko (`stealth_score={rep.get('stealth_score', 0):.2f}`).",
+                        title="Domain stealth terdeteksi",
                     )
                 elif rep.get("is_suspicious_content"):
                     st.warning(
-                        f"**Halaman Judol Terkonfirmasi** — skor leksikal `{lex_score:.4f}`, "
-                        f"`stealth_score={rep.get('stealth_score', 0):.2f}`"
+                        f"Skor leksikal `{lex_score:.4f}`, `stealth_score={rep.get('stealth_score', 0):.2f}`.",
+                        title="Halaman judol terkonfirmasi",
                     )
                 else:
-                    st.success(f"**Halaman Bersih / Non-Judol** — skor leksikal `{lex_score:.4f}`")
+                    st.success(
+                        f"Skor leksikal `{lex_score:.4f}` di bawah ambang risiko.",
+                        title="Halaman bersih / non-judol",
+                    )
 
                 st.markdown(
                     render_threshold_ruler_html(
@@ -3207,9 +3576,10 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                         str(shot_abs),
                         caption=f"Tangkapan Layar Sandbox: {rep.get('domain')} ({rep.get('template_group', '-')})",
                         width="stretch",
+                        alt=f"Tangkapan layar mock Playwright Sandbox untuk {rep.get('domain')} grup template {rep.get('template_group', '-')}",
                     )
                 else:
-                    st.info("Screenshot lokal tidak ditemukan untuk domain ini.")
+                    st.caption("Screenshot lokal tidak ditemukan untuk domain ini.")
 
             sb_tbl = pd.DataFrame(
                 [
@@ -3226,7 +3596,12 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                     for r in reports
                 ]
             )
-            st.dataframe(sb_tbl, width="stretch", hide_index=True)
+            st.dataframe(
+                sb_tbl,
+                width="stretch",
+                hide_index=True,
+                alt=f"Ringkasan {len(sb_tbl)} laporan analisis Playwright Sandbox beserta skor stealth dan hash HTML",
+            )
         else:
             st.warning("Belum ada data `sandbox_reports.json`. Jalankan generator mock di atas.")
 
@@ -3237,11 +3612,44 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
             "openvino_visual_fp32": "OpenVINO FP32",
             "numpy_fallback": "Fallback NumPy",
         }
+        vis_thr = float((vis_data or {}).get("threshold", 0.85))
         v1, v2, v3, v4 = st.columns(4)
-        v1.metric("Backend Visual", vis_backend_labels.get(hl["vis_backend"], hl["vis_backend"]))
-        v2.metric("Mean Latency CPU", f"{hl['vis_mean_ms']:.3f} ms", delta="OpenVINO IR", delta_color="off", delta_arrow="off")
-        v3.metric("Pasangan Polimorfik", f"{hl['vis_poly_pairs']}", delta="Hash beda, visual identik", delta_color="off", delta_arrow="off")
-        v4.metric("Klaster Visual", f"{hl['vis_clusters']}")
+        v1.metric(
+            "Backend Visual",
+            vis_backend_labels.get(hl["vis_backend"], hl["vis_backend"]),
+            delta="CPU lokal",
+            delta_color="off",
+            delta_arrow="off",
+            border=True,
+            height="stretch",
+        )
+        v2.metric(
+            "Mean Latency CPU",
+            f"{hl['vis_mean_ms']:.3f} ms",
+            delta="OpenVINO IR",
+            delta_color="off",
+            delta_arrow="off",
+            border=True,
+            height="stretch",
+        )
+        v3.metric(
+            "Pasangan Polimorfik",
+            f"{hl['vis_poly_pairs']}",
+            delta="Hash beda, visual identik",
+            delta_color="off",
+            delta_arrow="off",
+            border=True,
+            height="stretch",
+        )
+        v4.metric(
+            "Klaster Visual",
+            f"{hl['vis_clusters']}",
+            delta=f"Ambang {vis_thr:.2f}",
+            delta_color="off",
+            delta_arrow="off",
+            border=True,
+            height="stretch",
+        )
 
         if hl["vis_same_min"] is not None and hl["vis_benign_max"] is not None:
             st.caption(
@@ -3263,6 +3671,7 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                         threshold=float(radar_cfg.get("visual_similarity_threshold", 0.85)),
                         run_benchmark=True,
                     )
+                _read_json_cached.clear()
                 _push_flash("success", "Analisis embedding visual OpenVINO diperbarui.")
                 st.rerun()
 
@@ -3298,7 +3707,12 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
             )
             fig_hm.update_xaxes(tickangle=-32, automargin=True)
             fig_hm.update_yaxes(automargin=True)
-            st.plotly_chart(fig_hm, width="stretch", key="rs_vis_heatmap")
+            st.plotly_chart(
+                fig_hm,
+                width="stretch",
+                key="rs_vis_heatmap",
+                alt=f"Matriks heatmap kemiripan kosinus visual OpenVINO untuk {len(doms)} domain terhadap ambang {thr_val:.2f}",
+            )
 
             st.markdown("### Komparator Screenshot Polimorfik Side-by-Side")
             items_list = vis_data.get("items", [])
@@ -3317,9 +3731,10 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
 
             if dom_a != dom_b and not same_hash and pair_sim >= thr_val:
                 st.error(
-                    f"**POLIMORFIK TERDETEKSI:** Cosine Similarity = **`{pair_sim:.4f}`** (>= `{thr_val:.2f}`) "
+                    f"Cosine Similarity = **`{pair_sim:.4f}`** (>= `{thr_val:.2f}`) "
                     f"meskipun `html_sha256` berbeda 100%! "
-                    f"({'Memuat domain Stealth!' if (item_a.get('is_stealth_domain') or item_b.get('is_stealth_domain')) else 'Klon template sindikat'})"
+                    f"({'Memuat domain Stealth!' if (item_a.get('is_stealth_domain') or item_b.get('is_stealth_domain')) else 'Klon template sindikat'})",
+                    title="Polimorfik terdeteksi",
                 )
             elif pair_sim >= thr_val:
                 st.info(f"Cosine Similarity = **`{pair_sim:.4f}`** (visual serupa).")
@@ -3343,7 +3758,11 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                 )
                 pa = _resolve_project_file(item_a["screenshot_path"]) if item_a.get("screenshot_path") else None
                 if pa and pa.exists():
-                    st.image(str(pa), width="stretch")
+                    st.image(
+                        str(pa),
+                        width="stretch",
+                        alt=f"Screenshot perbandingan sisi kiri untuk {dom_a} (stealth={item_a['is_stealth_domain']})",
+                    )
                 if st.button(f"Catat `{dom_a}` ke Kurasi", key="rs_vis_cur_a", width="stretch"):
                     _request_navigation(
                         MODE_INTEL,
@@ -3358,7 +3777,11 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                 )
                 pb = _resolve_project_file(item_b["screenshot_path"]) if item_b.get("screenshot_path") else None
                 if pb and pb.exists():
-                    st.image(str(pb), width="stretch")
+                    st.image(
+                        str(pb),
+                        width="stretch",
+                        alt=f"Screenshot perbandingan sisi kanan untuk {dom_b} (stealth={item_b['is_stealth_domain']})",
+                    )
                 if st.button(f"Catat `{dom_b}` ke Kurasi", key="rs_vis_cur_b", width="stretch"):
                     _request_navigation(
                         MODE_INTEL,
@@ -3370,12 +3793,28 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
 
             if vis_data.get("visual_clusters"):
                 st.markdown("### Klaster Visual Polimorfik Terdeteksi")
-                st.dataframe(pd.DataFrame(vis_data["visual_clusters"]), width="stretch", hide_index=True)
+                st.dataframe(
+                    pd.DataFrame(vis_data["visual_clusters"]),
+                    width="stretch",
+                    hide_index=True,
+                    alt="Daftar klaster situs polimorfik hasil pengelompokan embedding visual OpenVINO",
+                )
 
             bench = vis_data.get("benchmark") or {}
             if bench.get("results"):
-                with st.expander("Benchmark CPU Visual Embedding (OpenVINO FP32/FP16 vs PyTorch)", expanded=False):
-                    st.dataframe(pd.DataFrame(bench["results"]), width="stretch", hide_index=True)
+                vis_bench_exp = st.expander(
+                    "Benchmark CPU Visual Embedding (OpenVINO FP32/FP16 vs PyTorch)",
+                    expanded=False,
+                    on_change="rerun",
+                )
+                if vis_bench_exp.open:
+                    with vis_bench_exp:
+                        st.dataframe(
+                            pd.DataFrame(bench["results"]),
+                            width="stretch",
+                            hide_index=True,
+                            alt="Hasil benchmark latensi dan ukuran visual embedding antara OpenVINO dan PyTorch",
+                        )
         else:
             st.warning("Belum ada ringkasan `visual_similarity_summary.json`.")
 
@@ -3395,6 +3834,7 @@ def main() -> None:
         st.stop()
 
     _apply_pending_navigation()
+    _apply_pending_form_clears()
 
     cfg, db, classifier = _init_runtime_resources()
     dns_cfg = cfg.get("dns_firewall", {})
@@ -3449,7 +3889,7 @@ def main() -> None:
         if st.button("Muat Ulang Data", width="stretch", key="palang_refresh_btn"):
             st.rerun()
 
-        auto_refresh = st.checkbox("Auto-refresh", value=False, key="palang_auto_refresh")
+        auto_refresh = st.toggle("Auto-refresh", value=False, key="palang_auto_refresh")
         refresh_sec = st.slider("Interval (detik)", 2, 15, 5, key="palang_refresh_sec") if auto_refresh else 5
         if is_dashboard_auth_enabled():
             if st.button("Keluar", width="stretch", key="palang_logout_btn"):
@@ -3459,7 +3899,7 @@ def main() -> None:
     st.markdown(
         render_wordmark_html(
             tagline=brand_cfg.get("tagline", "Dipalang di Ujung Jaringan, Lumpuh di Pusat Bandar."),
-            is_alive=bool(svc_status.get("is_alive")),
+            is_alive=None,
         ),
         unsafe_allow_html=True,
     )

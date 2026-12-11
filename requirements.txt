@@ -8,12 +8,14 @@ requests>=2.31
 torch>=2.4
 onnx>=1.16
 onnxscript>=0.1
-openvino>=2024.4
+openvino>=2024.4            # Catatan Python 3.14: jika memakai standalone Intel OpenVINO Toolkit, jangan timpa via pip
 nncf>=2.12
 psutil>=5.9
 tqdm>=4.66
 dnslib>=0.9.24
 networkx>=3.2
-streamlit>=1.36
+streamlit>=1.68.0           # Mendukung border=True, height="stretch", st.segmented_control, title=, dan alt= di app.py
 plotly>=5.22
+pillow>=10.0                # Dipakai di top-level import src/dashboard/app.py (visual_embedding & playwright_sandbox)
+beautifulsoup4>=4.12        # Dipakai di top-level import src/dashboard/app.py (playwright_sandbox)
 pytest>=8.0

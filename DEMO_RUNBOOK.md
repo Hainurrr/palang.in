@@ -8,7 +8,7 @@ Panduan praktis eksekusi demo 100% lokal (Intel OpenVINO INT8 + SQLite WAL + Str
 ## 1. Checklist 2 Menit Sebelum Rekam / Demo
 
 ### A. Persiapan Umum (Berlaku untuk Mode 1 Laptop & Mode HP)
-1. Buka PowerShell / terminal di root proyek (`d:\palang-in`), pastikan hanya 1 instance PALANG.IN yang berjalan.
+1. Buka PowerShell / terminal di root proyek (`palang.in` hasil `git clone`), pastikan hanya 1 instance PALANG.IN yang berjalan.
 2. Jalankan pemeriksaan prasyarat cepat (< 5 detik):
    ```powershell
    python scripts\demo_preflight.py

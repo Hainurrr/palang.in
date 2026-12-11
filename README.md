@@ -21,12 +21,14 @@
 ## Struktur Proyek
 
 ```text
-palang-in/
+palang.in/
 ├── config/settings.yaml                   # Konfigurasi terpusat seluruh Fase 1–4
-├── requirements.txt                       # Dependensi inti Fase 1–3
+├── requirements.txt                       # Dependensi inti + Dashboard
 ├── requirements-full.txt                  # Dependensi lengkap Fase 1–4 (kompatibel Python 3.14)
 ├── .env.example                           # Template environment variables (SMTP/Webhook/Sandbox/DNS)
-├── scripts/                               # Skrip run_dns.{bat,sh} & run_dashboard.{bat,sh}
+├── scripts/                               # Skrip run_dns/dashboard, start_demo.bat, setup_firewall_port53.bat, demo_preflight.py
+├── models/openvino/                       # Model OpenVINO IR siap pakai (CharCNN INT8 & Visual FP16)
+├── data/processed/                        # Artefak ringkasan Fase 1, 3, 4 siap pakai untuk demo
 ├── src/
 │   ├── data_prep/                         # fetch_negatives.py, build_dataset.py
 │   ├── ai_models/                         # openvino_env.py, char_cnn.py, train_zero_day.py,
@@ -35,37 +37,101 @@ palang-in/
 │   ├── graph_intel/                       # graph_denoiser.py, chokepoint_mapper.py
 │   ├── takedown_agent/                    # evidence_builder.py, draft_emailer.py
 │   ├── radar_sandbox/                     # certstream_listener.py, playwright_sandbox.py
-│   └── dashboard/                         # app.py (7 tab Streamlit + Plotly)
+│   └── dashboard/                         # app.py, style.css, & static/fonts (Operasional Harian & Intelijen)
 └── tests/                                 # Suite pytest lengkap + headless Streamlit AppTest
 ```
 
 ---
 
-## Panduan Instalasi & Kompatibilitas Python 3.14
+## Panduan Instalasi & Uji Coba (Fresh Clone)
 
-### 1. Buat Virtual Environment & Instal Dependensi
-```powershell
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# Linux / macOS:
-# source .venv/bin/activate
+### Prasyarat & Artefak Siap Pakai
+- **Kebutuhan sistem:** Git dan Python `3.10+` (terverifikasi di Python `3.14.3` Windows 11 + Intel OpenVINO Toolkit standalone `2026.4.0`).
+- **Langsung bisa dijalankan tanpa training ulang:** Model OpenVINO IR (`models/openvino/int8/char_cnn.{xml,bin}` & `models/openvino/visual/fp16/visual_embedder.{xml,bin}`), font lokal (`src/dashboard/static/fonts/`), serta artefak Fase 3–4 (`data/processed/`) sudah tersedia di repositori. Database SQLite `data/db/palang_in.db` juga dibuat dan di-seed otomatis (`48` entri whitelist) saat server atau dashboard dijalankan pertama kali.
 
-# Fase 1–3 (inti)
-pip install -r requirements.txt
-
-# Atau instal lengkap Fase 1–4:
-pip install -r requirements-full.txt
-Copy-Item .env.example .env
+### 1. Clone Repositori
+```bash
+git clone https://github.com/Hainurrr/palang.in.git
+cd palang.in
 ```
 
-### 2. Catatan Penting Kompatibilitas Environment
+### 2. Buat & Aktifkan Virtual Environment
+```powershell
+python -m venv .venv
+```
+
+- **Windows PowerShell:**
+  ```powershell
+  .venv\Scripts\Activate.ps1
+  # Jika diblokir ExecutionPolicy:
+  # Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .venv\Scripts\Activate.ps1
+  ```
+- **Windows CMD:**
+  ```bat
+  .venv\Scripts\activate.bat
+  ```
+- **Linux / macOS:**
+  ```bash
+  source .venv/bin/activate
+  ```
+
+### 3. Instal Dependensi & Siapkan `.env`
+Opsional pembaruan `pip`:
+```bash
+python -m pip install --upgrade pip
+```
+
+**Jalur Standar (memakai paket `openvino` dari PyPI — paling mudah di Windows/Linux x86_64):**
+```bash
+# Inti + Dashboard (sudah termasuk torch, pillow, beautifulsoup4 untuk app.py)
+pip install -r requirements.txt
+
+# Atau lengkap Fase 1–4 (menambah websocket-client, playwright, torchvision):
+pip install -r requirements-full.txt
+```
+
+**Jalur Intel OpenVINO Toolkit Standalone (mis. Python 3.14 bila sudah menginstal Toolkit resmi Intel secara terpisah):**
+Agar `pip` tidak menimpa atau gagal memasang wheel `openvino`, instal dependensi tanpa baris `openvino` (ganti `requirements.txt` ke `requirements-full.txt` bila ingin instal penuh):
+- **Windows PowerShell:**
+  ```powershell
+  Get-Content requirements.txt | Where-Object { $_ -notmatch '^\s*openvino' } | Set-Content "$env:TEMP\palang-req.txt"
+  pip install -r "$env:TEMP\palang-req.txt"
+  ```
+- **Linux / macOS:**
+  ```bash
+  grep -v '^openvino' requirements.txt > /tmp/palang-req.txt && pip install -r /tmp/palang-req.txt
+  ```
+
+Lalu salin templat konfigurasi lingkungan `.env.example` menjadi `.env`:
+- **Windows PowerShell:** `Copy-Item .env.example .env`
+- **Windows CMD:** `copy .env.example .env`
+- **Linux / macOS:** `cp .env.example .env`
+
+### 4. Quick Start (Verifikasi & Jalankan Demo)
+1. **Cek prasyarat (< 5 detik):**
+   ```bash
+   python scripts/demo_preflight.py
+   ```
+   Pastikan ringkasan mencetak `FAIL=0` dan `READY=True`.
+2. **Jalankan DNS Firewall + Admin Dashboard:**
+   - **Windows (1-klik otomatis):** Jalankan `scripts\start_demo.bat` (otomatis memakai fallback `--port 5353` tanpa hak Admin; untuk demo *live* Wi-Fi HP di Port `53`, jalankan sekali `scripts\setup_firewall_port53.bat` lalu jalankan `scripts\start_demo.bat` dengan klik kanan **Run as administrator**).
+   - **Linux / macOS (atau 2 terminal manual):**
+     ```bash
+     chmod +x scripts/*.sh
+     # Terminal 1 — Local AI-DNS Firewall (uji non-root Port 5353, atau sudo bash scripts/run_dns.sh untuk Port 53):
+     python -m src.dns_firewall.dns_server --port 5353
+
+     # Terminal 2 — Admin Dashboard (http://localhost:8501):
+     bash scripts/run_dashboard.sh
+     ```
+
+### 5. Catatan Penting Kompatibilitas Environment
 - **Python 3.14:**
   - Paket `websocket-client` (`>=1.9.0`) dipakai sebagai transport WebSocket utama *CertStream* agar aman di Python 3.14 tanpa bergantung pada pembungkus lama `certstream` / `termcolor`.
   - Perhitungan `favicon_mmh3` (konvensi Shodan signed 32-bit MurmurHash3 atas *base64* RFC-2045) tersedia murni dalam Python (`murmurhash3_x86_32`), dan otomatis memakai `mmh3` bila terinstal.
   - Untuk mengaktifkan browser *headless* Chromium pada `Playwright`, jalankan `playwright install chromium` (atau arahkan `PLAYWRIGHT_BROWSERS_PATH` ke direktori `ms-playwright`).
 - **Intel OpenVINO Toolkit Standalone (Windows/Linux):**
-  - Jika sistem sudah memakai instalasi Intel OpenVINO Toolkit standalone (misalnya `2026.4.0`), **jangan menimpa dengan `pip install openvino`**. Modul [src/ai_models/openvino_env.py](file:///d:/palang-in/src/ai_models/openvino_env.py) otomatis mengonfigurasi `INTEL_OPENVINO_DIR`, `OPENVINO_LIB_PATHS`, DLL search path, serta menonaktifkan telemetri (`OPENVINO_TELEMETRY_ENABLE=0`).
+  - Jika sistem sudah memakai instalasi Intel OpenVINO Toolkit standalone (misalnya `2026.4.0`), modul [src/ai_models/openvino_env.py](src/ai_models/openvino_env.py) otomatis mengonfigurasi `INTEL_OPENVINO_DIR`, `OPENVINO_LIB_PATHS`, DLL search path, serta menonaktifkan telemetri (`OPENVINO_TELEMETRY_ENABLE=0`).
 
 ---
 
@@ -81,19 +147,30 @@ python -m src.ai_models.benchmark_openvino
 ```
 
 ### Fase 2 — Local AI-DNS Firewall & Admin Dashboard
-Konfigurasi aktif di `config/settings.yaml`: backend `openvino_int8`, threshold terkalibrasi `0.89`, threshold khusus `0.97` untuk suffix terlindungi (`*.go.id`, `*.ac.id`, `*.mil.id`, `*.sch.id`), *DNS response TTL cache* + cache LRU (`4096` entri / TTL `300s`), serta 21 *seed whitelist* (`exact only` untuk platform *shared cloud/builder* seperti `jimdofree.com`).
+Konfigurasi aktif di `config/settings.yaml`: backend `openvino_int8`, threshold terkalibrasi `0.89`, threshold khusus `0.97` untuk suffix terlindungi (`*.go.id`, `*.ac.id`, `*.mil.id`, `*.sch.id`), *DNS response TTL cache* + cache LRU (`4096` entri / TTL `300s`), serta `48` *seed whitelist* (`32` domain induk tepercaya lintas CDN, *e-commerce*, perbankan, dan fintech dengan `match_subdomains=True`, entri dasar/*false positive* Fase 1 lain, serta tetap `exact only` untuk platform *shared cloud/builder* seperti `jimdofree.com`).
 
 ```bash
-# Jalankan Local AI-DNS Firewall pada Port 53 (Administrator / root)
-scripts\run_dns.bat          # Windows (Run as Administrator)
+# 0. Preflight kesiapan model, artefak, LAN IP, dan guardrail (< 5 detik)
+python scripts/demo_preflight.py
+
+# 1. Buka Windows Firewall Inbound Port 53 UDP & TCP (Windows, sekali saja, Run as Administrator)
+scripts\setup_firewall_port53.bat
+
+# 2. Launcher demo 1-klik (menjalankan preflight, DNS server, & Admin Dashboard sekaligus)
+scripts\start_demo.bat
+
+# Atau jalankan komponen satu per satu:
+scripts\run_dns.bat          # Windows (Run as Administrator untuk Port 53)
 sudo bash scripts/run_dns.sh # Linux/macOS
 
-# Simulasi lokal non-root tanpa Port 53 (aman untuk pengembangan & demo)
+# Simulasi lokal non-root tanpa Port 53 (aman untuk pengembangan & demo 1 laptop)
 python -m src.dns_firewall.dns_server --port 5353
 
 # Jalankan PALANG.IN Admin Dashboard (http://localhost:8501)
 scripts\run_dashboard.bat    # atau: bash scripts/run_dashboard.sh
 ```
+
+Lihat [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) untuk panduan langkah demi langkah demo 1 laptop dan demo *live* Wi-Fi router (TP-Link AC1200 + iPhone/Android).
 
 #### Panduan Mengarahkan *Primary DNS* pada Router Lokal
 1. Pastikan mesin server PALANG.IN terhubung ke LAN/Wi-Fi dengan IP statis (misalnya `192.168.1.50`) dan `run_dns.bat`/`run_dns.sh` berjalan di Port 53.
@@ -101,7 +178,7 @@ scripts\run_dashboard.bat    # atau: bash scripts/run_dashboard.sh
 3. Isi **Primary DNS** = `<IP_SERVER_PALANG>` dan kosongkan (atau samakan) Secondary DNS agar klien tidak memintas filter.
 4. Uji dari klien jaringan:
    - `nslookup google.com <IP_SERVER_PALANG>` -> diteruskan normal via upstream `1.1.1.1` / `8.8.8.8`.
-   - `nslookup wtobet99.fun <IP_SERVER_PALANG>` -> dijawab `0.0.0.0` dan tercatat di tab *Live Firewall & Log* dengan pesan `"Akses Dipalang oleh PALANG.IN"`.
+   - `nslookup slotgacor88-demo.pages.dev <IP_SERVER_PALANG>` -> dijawab `0.0.0.0` dan tercatat di tab *Live Firewall & Log* dengan pesan `"Akses Dipalang oleh PALANG.IN"`.
 
 ### Fase 3 — Graph-Denoising Chokepoint Mapper & Takedown Agent
 ```bash
@@ -144,7 +221,7 @@ python -m src.ai_models.visual_embedding --export --analyze-sandbox
 
 ## Pengujian Lokal Otomatis
 
-Jalankan seluruh suite pengujian (`pytest` unit, integrasi model/DNS/graf/sandbox/visual, dan *headless* Streamlit `AppTest` untuk semua 7 tab):
+Jalankan seluruh suite pengujian (`pytest` unit, integrasi model/DNS/graf/sandbox/visual, dan *headless* Streamlit `AppTest` untuk mode **Operasional Harian** dan **Intelijen & Investigasi** mencakup semua 7 area fungsional):
 
 ```bash
 python -m pytest tests/ -v
@@ -157,6 +234,21 @@ python -m py_compile src/radar_sandbox/certstream_listener.py src/radar_sandbox/
 
 ---
 
+## Atribusi Dataset & Tools Pihak Ketiga
+
+Setiap dataset, pustaka, dan perangkat pihak ketiga di bawah ini digunakan sesuai lisensi dan ketentuan masing-masing pemiliknya:
+
+- **AI & Optimasi Inferensi:** Intel OpenVINO Toolkit & NNCF (ekspor IR FP16/INT8 dan inferensi CPU lokal), PyTorch & TorchVision, serta ONNX / `onnxscript`.
+- **DNS Firewall & Jaringan:** `dnslib`, SQLite (mode WAL bawaan Python), `psutil`, dan *upstream DNS resolver* publik (`1.1.1.1` / `8.8.8.8`).
+- **Dashboard & Visualisasi:** Streamlit (`>=1.68.0`) dan Plotly.
+- **Intelijen Graf & Pipeline Data:** NetworkX, scikit-learn, pandas, NumPy, PyYAML, `python-dotenv`, `requests`, dan `tqdm`.
+- **Radar, Sandbox & Pemrosesan Media (Fase 4):** Playwright & Chromium headless, `websocket-client` (umpan CertStream SSL CT logs dari `certstream.calidog.io`), Pillow (`PIL`), dan BeautifulSoup4.
+- **Dataset Domain & Indikator Judol Utama:** `93.553` domain positif beserta indikator terkait yang diperoleh dari komunitas/grup WhatsApp dan dibagikan oleh **Iqbal Bahtiar**.
+- **Dataset Negatif (*Benign*):** **Tranco List** (`tranco-list.eu`, *top sites ranking* untuk sampel domain sah).
+- **Dataset Evaluasi Eksternal (*Hold-Out Zero-Day*):** **Dorkly-Database** yang berasal dari **Devin Nathaniel** melalui Hugging Face (https://huggingface.co/buckets/XiAnzheng/Dorkly-Database, katalog web `dorkly.netlify.app`), disimpan di `data/external/` dan dikecualikan dari Git via `.gitignore`.
+
+---
+
 ## Batasan Jujur & *Responsible AI*
 
 1. **Cakupan DNS Router Lokal (Pertahanan Berlapis):** Pemblokiran di Port 53 melindungi perangkat yang memakai DNS router LAN/Wi-Fi. Perangkat yang mengaktifkan VPN, DNS terenkripsi tingkat peramban/OS (DoH/DoT/Private DNS), atau berpindah ke jaringan seluler operator tidak melewati resolver lokal — sehingga PALANG.IN dirancang sebagai lapisan lokal pelengkap, bukan pengganti penegakan hukum/ISP.
@@ -164,3 +256,14 @@ python -m py_compile src/radar_sandbox/certstream_listener.py src/radar_sandbox/
 3. **Batas Deteksi Konten Polimorfik & Domain *Stealth*:** Situs berkedok nama wajar (6,1% kelas *stealth*) atau *markup* HTML yang terus diacak (95,6% `html_sha256` unik) tidak selalu terbaca dari string DNS semata. Kombinasi Sandbox + Visual Embedding OpenVINO membantu mendeteksi kemiripan visual dan rantai redirect AMP/CTA, namun tetap dapat dibatasi oleh *cloaking* berbasis geolocation/User-Agent agresif maupun gerbang anti-bot CAPTCHA.
 4. **Privasi 100% Lokal:** Inferensi DNS, pencatatan log kueri SQLite, dan perhitungan embedding visual berjalan sepenuhnya di perangkat lokal tanpa mengirim riwayat penjelajahan ke layanan cloud eksternal.
 5. **Keamanan Sandbox & Kendali Manusia pada *Takedown*:** Eksekusi peramban live pada sandbox **nonaktif secara bawaan** (`ALLOW_LIVE_SANDBOX=false`), dilindungi blokir SSRF IP privat/loopback, penolakan skema non-HTTP, penghentian unduhan, batas waktu `15.000 ms`, dan batas `10` *redirect*. Autonomous Takedown Agent tidak pernah mengirim email/webhook tanpa peninjauan dan persetujuan eksplisit reviewer manusia. Mode *offline replay* & *mock* tersedia penuh agar demonstrasi, riset, dan CI berjalan aman tanpa mengakses situs perjudian langsung.
+
+---
+
+## Tim Pengembang
+
+**Tim Budag07** — Telkom University (S1 Sistem Informasi)
+
+- **Muhammad Firzatullah Ramadhan** — AI & Data Lead
+- **Mayhesa Rachmadiharja** — Network & Systems Engineer
+- **Achmad Dhafi Fadilah** — Graph Intelligence & Security Analyst
+- **Hainur Fadillah** — Product, UI/UX & QA Lead

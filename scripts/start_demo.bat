@@ -34,7 +34,5 @@ echo.
 echo [3/3] Membuka PALANG.IN Admin Dashboard di http://localhost:%STREAMLIT_PORT% ...
 start "PALANG.IN Admin Dashboard (%STREAMLIT_PORT%)" cmd /k call "%~dp0run_dashboard.bat"
 
-timeout /t 3 /nobreak >nul
-start "" "http://localhost:%STREAMLIT_PORT%"
 echo [PALANG.IN] Semua jendela demo telah dibuka.
 endlocal

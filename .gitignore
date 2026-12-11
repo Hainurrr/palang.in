@@ -1,6 +1,8 @@
 # Environment & Secrets
 .env
 .env.local
+.env.*
+!.env.example
 
 # Python artifacts
 __pycache__/
@@ -16,7 +18,10 @@ htmlcov/
 venv/
 env/
 
-# Local databases, logs & large temporary raw backups
+# Local databases, logs, personal CSV exports & large temporary raw backups
+*.db
+*.sqlite
+*.sqlite3
 data/db/*.db
 data/db/*.db-wal
 data/db/*.db-shm
@@ -26,6 +31,10 @@ data/db/*.db-journal
 *.db-journal
 data/db/*.sqlite
 data/db/*.sqlite3
+data/processed/curated_feedback_export.csv
+*_export.csv
+*dns_logs*.csv
+/*.csv
 *.log
 data/raw/tranco_top1m.csv
 

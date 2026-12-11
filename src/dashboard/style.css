@@ -177,10 +177,44 @@ div.block-container {
     background-color: #145F7A !important;
     border-color: #9EE2F5 !important;
 }
-[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"] {
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"],
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {
     background-color: transparent !important;
     border: none !important;
     color: var(--palang-ink-rail) !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"] [data-testid="stIconMaterial"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"] svg,
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"] *,
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] * {
+    color: var(--palang-ink-rail) !important;
+    fill: currentColor !important;
+    opacity: 1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"]:hover,
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover {
+    background-color: var(--palang-primary-rail-hover) !important;
+    color: var(--palang-ink-rail) !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"]:hover [data-testid="stIconMaterial"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"]:hover svg,
+[data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"]:hover *,
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover [data-testid="stIconMaterial"],
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover svg,
+[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover * {
+    color: var(--palang-ink-rail) !important;
+    fill: currentColor !important;
+    opacity: 1 !important;
+}
+[data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"],
+[data-testid="stExpandSidebarButton"] svg {
+    color: var(--palang-ink) !important;
+    fill: currentColor !important;
+    opacity: 1 !important;
 }
 [data-testid="stSidebar"] [data-testid="stTooltipHoverTarget"] svg,
 [data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {

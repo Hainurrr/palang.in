@@ -38,6 +38,6 @@ if errorlevel 1 (
     echo [PALANG.IN] Sudah ada: PALANG.IN Local AI-DNS ^(TCP 53^)
 )
 
-echo [PALANG.IN] Selesai! Aturan Inbound Port 53 UDP & TCP siap untuk demo Wi-Fi HP.
+echo [PALANG.IN] Selesai! Aturan Inbound Port 53 UDP ^& TCP siap untuk demo Wi-Fi HP.
 pause
 endlocal
