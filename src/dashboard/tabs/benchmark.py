@@ -382,6 +382,14 @@ def _render_benchmark_tab(
                     "Run `python scripts/audit_weaknesses.py` to generate the audit summary.",
                 )
             )
+        if st.button(tr("Jalankan Ulang Audit Kelemahan", "Re-run Weakness Audit"), key="bm_audit_rerun_btn"):
+            from scripts.audit_weaknesses import run_weakness_audit
+
+            with st.spinner(tr("Menjalankan audit kelemahan & drift...", "Running weakness & drift audit...")):
+                run_weakness_audit(project_root=PROJECT_ROOT, classifier=classifier, scan_local_pages_dev=False)
+            _read_json_cached.clear()
+            _push_flash("success", tr("Audit kelemahan diperbarui.", "Weakness audit updated."))
+            st.rerun()
 
     # Section 3: Offline Curated Feedback HITL (moved cleanly into Intelligence & Investigation mode)
     dns_cfg = cfg.get("dns_firewall", {})
@@ -571,7 +579,12 @@ def _render_benchmark_tab(
                     except ValueError as exc:
                         st.error(tr(f"Gagal menolak kurasi: {exc}", f"Rejection failed: {exc}"))
 
-            if st.button(tr("Ekspor CSV Kurasi Terverifikasi (Offline)", "Export Verified Curation CSV (Offline)"), key="cf_export_btn"):
+            cf_act1, cf_act2 = st.columns(2)
+            if cf_act1.button(
+                tr("Ekspor CSV Kurasi Terverifikasi (Offline)", "Export Verified Curation CSV (Offline)"),
+                key="cf_export_btn",
+                width="stretch",
+            ):
                 exp_res = db.export_curated_feedback_csv(export_path)
                 st.info(
                     tr(
@@ -583,6 +596,28 @@ def _render_benchmark_tab(
                         f"(judol_fn={exp_res['judol_fn_count']}, benign_fp={exp_res['benign_fp_count']}, "
                         f"institutional skipped={exp_res['skipped_institutional_count']}, "
                         f"unapproved skipped={exp_res['skipped_unapproved_count']}).",
+                    )
+                )
+            if cf_act2.button(
+                tr("Simulasi Retrain Terkurasi (Dry-Run)", "Simulate Curated Retrain (Dry-Run)"),
+                key="cf_retrain_dry_btn",
+                width="stretch",
+                help=tr(
+                    "Menguji kesiapan data APPROVED_FOR_CURATION sebelum pelatihan ulang offline (tidak mengubah bobot model aktif).",
+                    "Checks readiness of APPROVED_FOR_CURATION rows before offline retraining (does not modify active weights).",
+                ),
+            ):
+                from scripts.retrain_from_curated import run_retrain
+
+                dry_res = run_retrain(
+                    config_path=PROJECT_ROOT / DEFAULT_CONFIG_PATH,
+                    db_path=db.db_path,
+                    dry_run=True,
+                )
+                st.info(
+                    tr(
+                        f"Status Dry-Run Retrain: `{dry_res.get('status')}` | baris terkurasi: `{dry_res.get('curated_rows', 0)}` | ditambahkan ke train: `{dry_res.get('added_to_train', 0)}`.",
+                        f"Retrain Dry-Run status: `{dry_res.get('status')}` | curated rows: `{dry_res.get('curated_rows', 0)}` | added to train: `{dry_res.get('added_to_train', 0)}`.",
                     )
                 )
         else:

@@ -86,7 +86,7 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
             ),
         )
 
-        ctl1, ctl2, ctl3 = st.columns([2.2, 1.1, 1.8], vertical_alignment="bottom")
+        ctl1, ctl2, ctl3, ctl4 = st.columns([1.8, 0.9, 1.5, 1.5], vertical_alignment="bottom")
         replay_limit = ctl1.slider(
             tr("Jumlah Sampel Replay", "Replay Sample Count"),
             15,
@@ -142,6 +142,69 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                     f"CertStream replay simulation finished ({replay_limit} domains).",
                 ),
             )
+            st.rerun()
+
+        if ctl4.button(
+            tr("Jalankan CertStream Live (15s)", "Run CertStream Live (15s)"),
+            width="stretch",
+            key="rs_cs_live_run",
+            help=tr(
+                "Terhubung langsung ke WebSocket CertStream publik selama 15 detik dan menilai sertifikat SSL baru.",
+                "Connects to the public CertStream WebSocket for 15 seconds and scores newly issued SSL certificates.",
+            ),
+        ):
+            from src.radar_sandbox.certstream_listener import run_live
+
+            cs_out_path = _resolve_project_file(
+                paths.get("certstream_events_json", "data/processed/radar_sandbox/certstream_events.json")
+            )
+            prev_cs_text = cs_out_path.read_text(encoding="utf-8") if cs_out_path.is_file() else None
+            with st.spinner(
+                tr(
+                    "Menghubungkan ke CertStream WebSocket live (maks 15 detik)...",
+                    "Connecting to live CertStream WebSocket (max 15s)...",
+                )
+            ):
+                live_res = run_live(
+                    config_path=PROJECT_ROOT / DEFAULT_CONFIG_PATH,
+                    duration_sec=15.0,
+                    max_events=int(replay_limit),
+                    output_path=cs_out_path,
+                    classifier=classifier,
+                )
+            scored_cnt = int(
+                (live_res.get("stats") or {}).get(
+                    "domains_unique_scored",
+                    len(live_res.get("events") or []),
+                )
+            )
+            if scored_cnt == 0 and prev_cs_text is not None:
+                cs_out_path.write_text(prev_cs_text, encoding="utf-8")
+            _read_json_cached.clear()
+            if live_res.get("connection_error"):
+                _push_flash(
+                    "warning",
+                    tr(
+                        f"CertStream live terkendala jaringan: {live_res['connection_error']}",
+                        f"CertStream live connection warning: {live_res['connection_error']}",
+                    ),
+                )
+            elif scored_cnt == 0:
+                _push_flash(
+                    "warning",
+                    tr(
+                        "Server publik CertStream (wss://certstream.calidog.io/) sedang tidak mengirim event (0 hasil). Data sebelumnya dipertahankan.",
+                        "Public CertStream server (wss://certstream.calidog.io/) returned 0 events. Previous data was preserved.",
+                    ),
+                )
+            else:
+                _push_flash(
+                    "success",
+                    tr(
+                        f"CertStream live selesai: {scored_cnt} domain dinilai.",
+                        f"CertStream live finished: {scored_cnt} domains scored.",
+                    ),
+                )
             st.rerun()
 
         if cs_data and cs_data.get("events"):
@@ -330,11 +393,15 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
             ),
         )
 
+        live_sb_enabled = (
+            os.environ.get("ALLOW_LIVE_SANDBOX", "").strip().lower() in {"1", "true", "yes"}
+            or bool(radar_cfg.get("allow_live_sandbox", False))
+        )
         sb_c1, sb_c2 = st.columns([3.2, 1.4], vertical_alignment="center")
         sb_c1.caption(
             tr(
-                "Mode Mock | `ALLOW_LIVE_SANDBOX=false` | Timeout `15s` | Max `10` hop.",
-                "Mock Mode | `ALLOW_LIVE_SANDBOX=false` | Timeout `15s` | Max `10` hops.",
+                f"Mode {'Live Aktif' if live_sb_enabled else 'Mock'} | `ALLOW_LIVE_SANDBOX={'true' if live_sb_enabled else 'false'}` | Timeout `15s` | Max `10` hop.",
+                f"{'Live Mode Active' if live_sb_enabled else 'Mock Mode'} | `ALLOW_LIVE_SANDBOX={'true' if live_sb_enabled else 'false'}` | Timeout `15s` | Max `10` hops.",
             )
         )
         if sb_c2.button(
@@ -363,6 +430,129 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                 ),
             )
             st.rerun()
+
+        with st.expander(
+            tr("Inspeksi URL Live & Antrean Enrichment HTML", "Live URL Inspection & HTML Enrichment Queue"),
+            expanded=False,
+        ):
+            if not live_sb_enabled:
+                st.info(
+                    tr(
+                        "Mode Live terkunci aman (`ALLOW_LIVE_SANDBOX=false`). Ubah `ALLOW_LIVE_SANDBOX=true` di `.env` lalu klik Muat Ulang Data untuk mengaktifkan browser live.",
+                        "Live mode is safely locked (`ALLOW_LIVE_SANDBOX=false`). Set `ALLOW_LIVE_SANDBOX=true` in `.env` and reload to enable live browser inspection.",
+                    )
+                )
+            with st.form("live_sandbox_url_form", clear_on_submit=False):
+                lu1, lu2 = st.columns([3.2, 1.3], vertical_alignment="bottom")
+                live_url_in = lu1.text_input(
+                    tr("URL atau Domain Target Live", "Live Target URL or Domain"),
+                    placeholder="https://example.com / example.com",
+                    key="rs_live_url_in",
+                    disabled=not live_sb_enabled,
+                )
+                live_url_go = lu2.form_submit_button(
+                    tr("Inspeksi URL Live", "Inspect Live URL"),
+                    type="primary",
+                    width="stretch",
+                    disabled=not live_sb_enabled,
+                )
+            if live_url_go:
+                if not live_url_in.strip():
+                    st.warning(tr("Masukkan URL target terlebih dahulu.", "Enter a target URL first."))
+                else:
+                    try:
+                        from urllib.parse import urlparse
+                        from src.radar_sandbox.playwright_sandbox import PlaywrightSandbox
+
+                        raw_u = live_url_in.strip()
+                        if "://" not in raw_u and not raw_u.lower().startswith(("javascript:", "data:", "file:", "ftp:")):
+                            raw_u = f"https://{raw_u}"
+                        parsed_u = urlparse(raw_u)
+                        host_norm = normalize_domain(parsed_u.hostname or "")
+                        clf_res = classifier.classify(host_norm) if host_norm else None
+                        sb_runner = PlaywrightSandbox.from_config(
+                            PROJECT_ROOT / DEFAULT_CONFIG_PATH,
+                            output_dir=_resolve_project_file(paths.get("radar_output_dir", "data/processed/radar_sandbox")),
+                            allow_live=True,
+                        )
+                        with st.spinner(tr("Membuka halaman di Chromium terisolasi...", "Opening page in isolated Chromium...")):
+                            new_rep = sb_runner.capture_url(
+                                raw_u,
+                                lexical_risk_score=float(clf_res.risk_score) if clf_res else 0.0,
+                                lexical_threshold=float(clf_res.threshold) if clf_res else 0.89,
+                            )
+                        new_rep.setdefault("lexical_risk_score", float(clf_res.risk_score) if clf_res else 0.0)
+                        new_rep.setdefault("lexical_threshold", float(clf_res.threshold) if clf_res else 0.89)
+                        new_rep.setdefault("template_group", "live_capture")
+                        sb_json_file = _resolve_project_file(
+                            paths.get("sandbox_reports_json", "data/processed/radar_sandbox/sandbox_reports.json")
+                        )
+                        existing_sb = _read_json_cached(*_file_cache_key(sb_json_file)) if sb_json_file.is_file() else {}
+                        reports_list = list((existing_sb or {}).get("reports") or [])
+                        reports_list = [r for r in reports_list if r.get("domain") != new_rep.get("domain")]
+                        reports_list.insert(0, new_rep)
+                        payload_sb = dict(existing_sb or {})
+                        payload_sb["reports"] = reports_list
+                        payload_sb["mode"] = "live"
+                        sb_json_file.parent.mkdir(parents=True, exist_ok=True)
+                        sb_json_file.write_text(json.dumps(payload_sb, indent=2), encoding="utf-8")
+                        _read_json_cached.clear()
+                        st.session_state["rs_sb_dom_select"] = new_rep.get("domain")
+                        _push_flash(
+                            "success",
+                            tr(
+                                f"Inspeksi live selesai untuk `{new_rep.get('domain')}` (status `{new_rep.get('status')}`).",
+                                f"Live inspection finished for `{new_rep.get('domain')}` (status `{new_rep.get('status')}`).",
+                            ),
+                        )
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(tr(f"Inspeksi live gagal: {exc}", f"Live inspection failed: {exc}"))
+
+            from src.radar_sandbox.enrichment_queue import EnrichmentQueue
+
+            _, db_enr, _ = _init_runtime_resources()
+            eq = EnrichmentQueue(db_enr)
+            pending_enr = db_enr.get_pending_enrichment(limit=20)
+            eq_c1, eq_c2, eq_c3 = st.columns([2.2, 1.3, 1.3], vertical_alignment="bottom")
+            enr_dom = eq_c1.text_input(
+                tr("Tambah Domain ke Antrean Enrichment HTML", "Queue Domain for HTML Enrichment"),
+                placeholder="contoh-stealth.com",
+                key="rs_enr_dom_in",
+            )
+            if eq_c2.button(tr("Masukkan ke Antrean", "Enqueue Domain"), key="rs_enr_add_btn", width="stretch"):
+                if not enr_dom.strip():
+                    st.warning(tr("Masukkan nama domain terlebih dahulu.", "Enter a domain name first."))
+                else:
+                    added_eq = eq.enqueue(enr_dom.strip(), risk_score=0.55)
+                    _push_flash(
+                        "success" if added_eq else "info",
+                        tr(
+                            f"`{enr_dom.strip()}` {'masuk antrean enrichment' if added_eq else 'sudah ada di antrean'}.",
+                            f"`{enr_dom.strip()}` {'queued for enrichment' if added_eq else 'already queued'}.",
+                        ),
+                    )
+                    st.rerun()
+            if eq_c3.button(
+                tr(f"Proses Antrean ({len(pending_enr)})", f"Process Queue ({len(pending_enr)})"),
+                key="rs_enr_proc_btn",
+                width="stretch",
+                disabled=not (live_sb_enabled and len(pending_enr) > 0),
+                help=tr(
+                    "Mengambil HTML ringan tanpa browser untuk domain pending (membutuhkan ALLOW_LIVE_SANDBOX=true).",
+                    "Fetches lightweight HTML signals for pending domains (requires ALLOW_LIVE_SANDBOX=true).",
+                ),
+            ):
+                with st.spinner(tr("Memproses antrean enrichment HTML...", "Processing HTML enrichment queue...")):
+                    eq_res = eq.process_pending(limit=20)
+                _push_flash(
+                    "success",
+                    tr(
+                        f"Enrichment selesai: {eq_res['processed']} diproses, {eq_res['blocked']} masuk blocklist.",
+                        f"Enrichment finished: {eq_res['processed']} processed, {eq_res['blocked']} staged to blocklist.",
+                    ),
+                )
+                st.rerun()
 
         if sb_data and sb_data.get("reports"):
             reports = sb_data["reports"]
@@ -504,13 +694,13 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
             sb_tbl = pd.DataFrame(
                 [
                     {
-                        "domain": r["domain"],
-                        "lexical_score": r["lexical_risk_score"],
-                        "stealth_score": r["stealth_score"],
-                        "is_stealth": r["is_stealth_domain"],
-                        "redirect_hops": r["redirect_hops"],
-                        "favicon_mmh3": r["favicon_mmh3"],
-                        "html_sha256_prefix": str(r["html_sha256"])[:16],
+                        "domain": r.get("domain", "-"),
+                        "lexical_score": float(r.get("lexical_risk_score", r.get("lexical_score", 0.0)) or 0.0),
+                        "stealth_score": float(r.get("stealth_score", 0.0) or 0.0),
+                        "is_stealth": bool(r.get("is_stealth_domain", False)),
+                        "redirect_hops": int(r.get("redirect_hops", 0) or 0),
+                        "favicon_mmh3": r.get("favicon_mmh3"),
+                        "html_sha256_prefix": str(r.get("html_sha256") or "")[:16],
                         "chokepoints": ", ".join(r.get("chokepoint_matches") or []),
                     }
                     for r in reports

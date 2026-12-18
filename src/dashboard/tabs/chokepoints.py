@@ -102,6 +102,30 @@ def _build_bridge_graph_fig(bridge_demo: dict, show_after: bool) -> go.Figure:
 
 def _render_chokepoints_tab(cfg: dict) -> None:
     _render_section_heading("Pemetaan Titik Cekik Bandar", "network")
+    if st.button(
+        tr("Jalankan Ulang Graph-Denoising & Chokepoints", "Re-run Graph-Denoising & Chokepoints"),
+        key="gi_regen_btn",
+        help=tr(
+            "Menghitung ulang graf bersih dan peringkat Top 100 Chokepoints dari dataset mentah lokal.",
+            "Recomputes denoised syndicate clusters and Top 100 Chokepoints from local raw datasets.",
+        ),
+    ):
+        from src.graph_intel.chokepoint_mapper import run_chokepoint_mapping
+        from src.graph_intel.graph_denoiser import run_graph_denoising
+
+        with st.spinner(tr("Memproses Graph-Denoising & Chokepoint Mapper...", "Running Graph-Denoising & Chokepoint Mapper...")):
+            run_graph_denoising(PROJECT_ROOT / DEFAULT_CONFIG_PATH)
+            run_chokepoint_mapping(PROJECT_ROOT / DEFAULT_CONFIG_PATH)
+        _read_json_cached.clear()
+        _read_csv_cached.clear()
+        _push_flash(
+            "success",
+            tr(
+                "Graph-Denoising dan Top 100 Chokepoints berhasil diperbarui.",
+                "Graph-Denoising and Top 100 Chokepoints updated.",
+            ),
+        )
+        st.rerun()
     paths = cfg.get("paths", {})
     gd_path = PROJECT_ROOT / paths.get("graph_denoising_json", "data/processed/graph_denoising_summary.json")
     cp_path = PROJECT_ROOT / paths.get("chokepoints_json", "data/processed/chokepoints_summary.json")

@@ -203,6 +203,14 @@ python -m src.radar_sandbox.playwright_sandbox --mode mock
 python -m src.ai_models.visual_embedding --export --analyze-sandbox
 ```
 
+### Kontrol 1-Klik di Dashboard (Tanpa Mengetik Command)
+Selain melalui CLI, hampir seluruh alur di atas dapat langsung dijalankan dari Dashboard (`http://localhost:8501`):
+- **Sidebar & Mode Bahasa:** Tombol tunggal **`Bahasa: ID -> EN`** untuk mengganti seluruh antarmuka Indonesia/Inggris, ikon `?` di kartu KPI, serta **`? Glosarium Istilah`**.
+- **`Operasional Harian`:** Pemulihan **Whitelist 1-klik**, **`Cek & Uji Domain Manual`**, manajemen Blocklist manusia, dan toggle **`Detail teknis`** pada tabel log DNS.
+- **`Intelijen & Investigasi` -> `Radar, Sandbox & Visual AI`:** Tombol **`Jalankan CertStream Live (15s)`** (otomatis menjaga data lama bila server publik sedang 0 event), panel **`Inspeksi URL Live & Antrean Enrichment HTML`** (aktif jika `ALLOW_LIVE_SANDBOX=true` di `.env`, menerima domain maupun URL `https://...`), dan tombol **`Re-analisis Embedding Visual OpenVINO`**.
+- **`Syndicate Chokepoints` & `Benchmark, Kurasi & Demo`:** Tombol **`Jalankan Ulang Graph-Denoising & Chokepoints`**, **`Jalankan Ulang Audit Kelemahan`**, serta **`Simulasi Retrain Terkurasi (Dry-Run)`**.
+- **Catatan Arsitektur Lapisan 2:** Di prototipe ini, Lapisan 1 (AI DNS) berjalan otomatis 24 jam di Port 53, sedangkan Lapisan 2 (`Playwright Sandbox`, `Visual AI`, dan `EnrichmentQueue`) sengaja dipicu oleh operator/analis (bukan otomatis di setiap kueri DNS `ALLOWED`) demi menjaga penggunaan RAM/CPU dan prinsip *Responsible AI*.
+
 ---
 
 ## Ringkasan Metrik Terverifikasi
