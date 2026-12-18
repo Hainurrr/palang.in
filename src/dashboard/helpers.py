@@ -297,6 +297,8 @@ def render_threshold_ruler_html(
     val = float(score)
     safe_dom = html.escape(str(domain or "").strip())
 
+    from src.dashboard.i18n import tr
+
     if mode == "visual":
         pct = _map_visual_ruler_pct(val)
         tick_000 = _map_visual_ruler_pct(0.0)
@@ -305,12 +307,18 @@ def render_threshold_ruler_html(
             fill_cls = "palang-fill-blocked"
             badge_cls = "palang-rb-blocked"
             badge_icon = "alert-triangle"
-            badge_txt = f"KLON POLIMORFIK >= {active_threshold:.2f}"
+            badge_txt = tr(
+                f"KLON POLIMORFIK >= {active_threshold:.2f}",
+                f"POLYMORPHIC CLONE >= {active_threshold:.2f}",
+            )
         else:
             fill_cls = "palang-fill-safe"
             badge_cls = "palang-rb-safe"
             badge_icon = "shield-check"
-            badge_txt = f"VISUAL BERBEDA < {active_threshold:.2f}"
+            badge_txt = tr(
+                f"VISUAL BERBEDA < {active_threshold:.2f}",
+                f"DISTINCT VISUAL < {active_threshold:.2f}",
+            )
 
         dom_meta = f" · {safe_dom}" if safe_dom else ""
         return (
@@ -318,20 +326,20 @@ def render_threshold_ruler_html(
             '<div class="palang-ruler-head">'
             '<span class="palang-ruler-score">'
             f'<span class="palang-ruler-score-num">{val:.4f}</span>'
-            f'<span class="palang-ruler-score-meta">Skor Kosinus Visual · Ambang {active_threshold:.2f}{dom_meta}</span>'
+            f'<span class="palang-ruler-score-meta">{tr("Skor Kosinus Visual · Ambang", "Visual Cosine Score · Threshold")} {active_threshold:.2f}{dom_meta}</span>'
             "</span>"
             + f'<span class="palang-ruler-badge {badge_cls}">{render_svg_icon(badge_icon, size=13)}<span>{html.escape(badge_txt)}</span></span>'
             + "</div>"
             + '<div class="palang-ruler-track" role="img" '
-            + f'aria-label="Penggaris skor kemiripan visual {val:.4f} terhadap ambang {active_threshold:.2f}">'
+            + f'aria-label="{tr("Penggaris skor kemiripan visual", "Visual similarity ruler")} {val:.4f} {tr("terhadap ambang", "against threshold")} {active_threshold:.2f}">'
             + f'<div class="palang-ruler-fill {fill_cls}" style="width: {pct:.1f}%;"></div>'
-            + f'<div class="palang-ruler-tick" style="left: {tick_000:.1f}%;" title="0.00 Netral"></div>'
-            + f'<div class="palang-ruler-tick" style="left: {tick_thr:.1f}%;" title="{active_threshold:.2f} Ambang Visual"></div>'
+            + f'<div class="palang-ruler-tick" style="left: {tick_000:.1f}%;" title="{tr("0.00 Netral", "0.00 Neutral")}"></div>'
+            + f'<div class="palang-ruler-tick" style="left: {tick_thr:.1f}%;" title="{active_threshold:.2f} {tr("Ambang Visual", "Visual Threshold")}"></div>'
             + f'<div class="palang-ruler-marker" style="left: {pct:.1f}%;"></div>'
             + "</div>"
             + '<div class="palang-ruler-scale">'
             + '<span class="palang-ruler-lbl palang-ruler-lbl-start">-0.50</span>'
-            + f'<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: {tick_000:.1f}%;">0.00 Netral</span>'
+            + f'<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: {tick_000:.1f}%;">{tr("0.00 Netral", "0.00 Neutral")}</span>'
             + f'<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: {tick_thr:.1f}%;">{active_threshold:.2f} Visual</span>'
             + '<span class="palang-ruler-lbl palang-ruler-lbl-end">1.00</span>'
             + "</div>"
@@ -347,55 +355,68 @@ def render_threshold_ruler_html(
         fill_cls = "palang-fill-safe"
         badge_cls = "palang-rb-safe"
         badge_icon = "shield-check"
-        badge_txt = f"LULUS WHITELIST (Ambang {active_threshold:.2f})"
+        badge_txt = tr(f"LULUS WHITELIST (Ambang {active_threshold:.2f})", f"WHITELISTED (Threshold {active_threshold:.2f})")
     elif blocked:
         fill_cls = "palang-fill-blocked"
         badge_cls = "palang-rb-blocked"
         badge_icon = "shield-alert"
         badge_txt = (
-            f"DIPALANG INSTITUSI >= {active_threshold:.2f}"
+            tr(f"DIPALANG INSTITUSI >= {active_threshold:.2f}", f"INSTITUTIONAL BLOCK >= {active_threshold:.2f}")
             if is_protected_suffix
-            else f"DIPALANG >= {active_threshold:.2f}"
+            else tr(f"DIPALANG >= {active_threshold:.2f}", f"BLOCKED >= {active_threshold:.2f}")
         )
     elif held_by_institutional_guardrail:
         fill_cls = "palang-fill-guardrail"
         badge_cls = "palang-rb-guardrail"
         badge_icon = "lock-guard"
-        badge_txt = f"TERTAHAN GUARDRAIL INSTITUSI {active_threshold:.2f}"
+        badge_txt = tr(
+            f"TERTAHAN GUARDRAIL INSTITUSI {active_threshold:.2f}",
+            f"HELD BY INSTITUTIONAL GUARDRAIL {active_threshold:.2f}",
+        )
     elif val >= 0.70:
         fill_cls = "palang-fill-near"
         badge_cls = "palang-rb-near"
         badge_icon = "activity"
-        badge_txt = f"PITA ESKALASI SANDBOX 0.70-{active_threshold:.2f}"
+        badge_txt = tr(
+            f"PITA ESKALASI SANDBOX 0.70-{active_threshold:.2f}",
+            f"SANDBOX ESCALATION BAND 0.70-{active_threshold:.2f}",
+        )
     else:
         fill_cls = "palang-fill-safe"
         badge_cls = "palang-rb-safe"
         badge_icon = "shield-check"
-        badge_txt = f"AMAN (Ambang Aktif {active_threshold:.2f})"
+        badge_txt = tr(f"AMAN (Ambang Aktif {active_threshold:.2f})", f"SAFE (Active Threshold {active_threshold:.2f})")
 
-    suffix_note = " · Mode Guardrail Institusi (.go.id/.ac.id/.sch.id/.mil.id)" if is_protected_suffix else ""
+    suffix_note = (
+        tr(
+            " · Mode Guardrail Institusi (.go.id/.ac.id/.sch.id/.mil.id)",
+            " · Institutional Guardrail Mode (.go.id/.ac.id/.sch.id/.mil.id)",
+        )
+        if is_protected_suffix
+        else ""
+    )
     return (
         '<div class="palang-ruler-card">'
         '<div class="palang-ruler-head">'
         '<span class="palang-ruler-score">'
         f'<span class="palang-ruler-score-num">{val:.4f}</span>'
-        f'<span class="palang-ruler-score-meta">Skor Risiko DNS · Ambang Aktif {active_threshold:.2f}{html.escape(suffix_note)}</span>'
+        f'<span class="palang-ruler-score-meta">{tr("Skor Risiko DNS · Ambang Aktif", "DNS Risk Score · Active Threshold")} {active_threshold:.2f}{html.escape(suffix_note)}</span>'
         "</span>"
         + f'<span class="palang-ruler-badge {badge_cls}">{render_svg_icon(badge_icon, size=13)}<span>{html.escape(badge_txt)}</span></span>'
         + "</div>"
         + '<div class="palang-ruler-track" role="img" '
-        + f'aria-label="Penggaris ambang keputusan: skor {val:.4f}, 0.70 sandbox pada 40%, 0.89 blokir DNS pada 64%, 0.97 guardrail institusi pada 84%">'
+        + f'aria-label="{tr("Penggaris ambang keputusan: skor", "Decision threshold ruler: score")} {val:.4f}, 0.70 sandbox {tr("pada", "at")} 40%, 0.89 {tr("blokir DNS pada", "DNS block at")} 64%, 0.97 {tr("guardrail institusi pada", "institutional guardrail at")} 84%">'
         + f'<div class="palang-ruler-fill {fill_cls}" style="width: {pct:.1f}%;"></div>'
-        + '<div class="palang-ruler-tick" style="left: 40%;" title="0.70 Eskalasi Sandbox"></div>'
-        + '<div class="palang-ruler-tick" style="left: 64%;" title="0.89 Ambang DNS Standar"></div>'
-        + '<div class="palang-ruler-tick" style="left: 84%;" title="0.97 Guardrail Institusi"></div>'
+        + f'<div class="palang-ruler-tick" style="left: 40%;" title="{tr("0.70 Eskalasi Sandbox", "0.70 Sandbox Escalation")}"></div>'
+        + f'<div class="palang-ruler-tick" style="left: 64%;" title="{tr("0.89 Ambang DNS Standar", "0.89 Standard DNS Threshold")}"></div>'
+        + f'<div class="palang-ruler-tick" style="left: 84%;" title="{tr("0.97 Guardrail Institusi", "0.97 Institutional Guardrail")}"></div>'
         + f'<div class="palang-ruler-marker" style="left: {pct:.1f}%;"></div>'
         + "</div>"
         + '<div class="palang-ruler-scale">'
         + '<span class="palang-ruler-lbl palang-ruler-lbl-start">0.00</span>'
         + '<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: 40%;">0.70 Sandbox</span>'
         + '<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: 64%;">0.89 DNS</span>'
-        + '<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: 84%;">0.97 Institusi</span>'
+        + f'<span class="palang-ruler-lbl palang-ruler-lbl-mid" style="left: 84%;">{tr("0.97 Institusi", "0.97 Institutional")}</span>'
         + '<span class="palang-ruler-lbl palang-ruler-lbl-end">1.00</span>'
         + "</div>"
         + "</div>"

@@ -1,1 +1,1 @@
-"""PALANG.IN — End-to-End Local AI-DNS Firewall & Threat Intelligence."""
+"""PALANG.IN - End-to-End Local AI-DNS Firewall & Threat Intelligence."""

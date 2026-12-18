@@ -1109,7 +1109,7 @@ def main() -> None:
     net_diag = get_network_diagnostics()
     tcp_label = f"{opts['host']}:{server.bound_tcp_port}" if server.bound_tcp_port else "DISABLED"
     print("=" * 68)
-    print("  P A L [A] N G . [I] N  —  Local AI-DNS Firewall")
+    print("  P A L [A] N G . [I] N  -  Local AI-DNS Firewall")
     print("  \"Dipalang di Ujung Jaringan, Lumpuh di Pusat Bandar.\"")
     print("=" * 68)
     print(f"  LAN IPv4     : {lan_ip} (isi sebagai Primary DNS router)")

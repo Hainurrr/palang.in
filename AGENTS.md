@@ -12,13 +12,13 @@ description: Complete project context, architecture, invariants, current state, 
 
 ## 1. Current State Snapshot (Per 2026-12-18)
 
-- **Implementation Status:** **Phase 1 to Phase 4 + Demo Hardening + External Hold-Out Eval + Weakness Audit + 2-Mode UI/UX Polish + Fase A-E Hardening (blocklist enforcement, log retention, curated retraining pipeline, enrichment queue, dashboard modularization, takedown channel integration tests) = 100% Complete.**
+- **Implementation Status:** **Phase 1 to Phase 4 + Demo Hardening + External Hold-Out Eval + Weakness Audit + 2-Mode UI/UX Polish + Fase A-E Hardening + D2 MobileNetV3-Small Visual Backbone + Bilingual ID/EN UI + Modular Dashboard (`src/dashboard/tabs/`) = 100% Complete.**
 - **Git Baseline:**
-  - Branch: `master` synced to `origin/master` at commit `f992462` (`chore: clean repository root, remove redundant placeholders, and update team roles`).
+  - Branch: `master` synced to `origin/master` (latest pushed commit before UI/modularization: `9d6221e`).
   - Core code-freeze commit: `0d20b96` (`chore: pre-code-freeze polish, trusted seed whitelist, and fresh-clone docs`).
   - **Rule:** Do NOT run `git commit` or `git push` unless the user explicitly asks.
 - **Verification Status:**
-  - `python -m pytest tests/ -v`: **81 tests** across 13 test modules (unit, OpenVINO parity, DNS UDP/TCP, graph denoising, takedown HITL, radar/sandbox, visual AI, external eval, weakness/resilience, retrain pipeline, enrichment queue, takedown channel integration, and headless Streamlit `AppTest` covering both dashboard modes & all 7 functional areas).
+  - `python -m pytest tests/ -v`: **88 tests** across 15 test modules (unit, OpenVINO parity, DNS UDP/TCP, graph denoising, takedown HITL, radar/sandbox, visual AI & MobileNetV3-Small D2, external eval, weakness/resilience, retrain pipeline, enrichment queue, takedown channel integration, bilingual `ID`/`EN` zero-leak check, and headless Streamlit `AppTest` covering both dashboard modes & all 7 tabs).
   - `python scripts/demo_preflight.py`: `FAIL=0`, `READY=True`.
   - Field-tested live on a **TP-Link Archer C54 (AC1200)** router + **HP** over Wi-Fi (real gambling domains like `layar138af.asia` blocked at `0.9731`, `pawangslota.com`, `dewapetir88dmk.com`, `botindobot22123qwer.com` blocked; benign services and CDN subdomains protected via seed whitelist).
 - **Prebuilt Artifacts Already Present (No Retraining Required):**
@@ -107,7 +107,7 @@ Any future change MUST preserve these invariants unless the user explicitly appr
 | `src/takedown_agent/draft_emailer.py` | Strict HITL draft lifecycle (`PENDING_REVIEW` -> `APPROVED` / `REJECTED`), audit log, local JSON/EML export, and optional SMTP/Gmail/Webhook dispatch. |
 | `src/radar_sandbox/certstream_listener.py` | Real-time SSL CT WebSocket listener (`websocket-client`) + offline `replay` mode; scores new domains with OpenVINO INT8 and escalates `[0.70, 0.89)` near-threshold & `*.pages.dev` candidates to sandbox queue. |
 | `src/radar_sandbox/playwright_sandbox.py` | Isolated headless Chromium sandbox (`find_chromium_executable`, SSRF/scheme guard, `15s` timeout, max `10` redirects, extracts AMP/CTA redirects, screenshot, `html_sha256`, `favicon_mmh3`, stealth signals) + safe `mock` mode. |
-| `src/dashboard/app.py` + `style.css` | 3,949-line Streamlit Admin Dashboard with 2 task modes & 7 tabs (see Section 5). Design tokens documented in local `DESIGN.md`. |
+| `src/dashboard/app.py` + `shared.py` + `helpers.py` + `i18n.py` + `tabs/*.py` + `style.css` | Modular Streamlit Admin Dashboard (thin ~215-line router + 7 tab modules, bilingual `ID`/`EN` toggle, `?` tooltips & glossary, 2 task modes). Design tokens documented in local `DESIGN.md`. |
 | `scripts/` | `demo_preflight.py`, `eval_external_dorkly.py`, `audit_weaknesses.py`, `start_demo.bat`, `setup_firewall_port53.bat`, `run_dns.{bat,sh}`, `run_dashboard.{bat,sh}`. |
 | `tests/` | 10 pytest modules totaling 70 tests (`test_data_prep`, `test_openvino_model`, `test_dns_firewall`, `test_graph_denoiser`, `test_takedown_agent`, `test_radar_sandbox`, `test_visual_embedding`, `test_hardening`, `test_external_eval`, `test_weakness_and_resilience`). |
 

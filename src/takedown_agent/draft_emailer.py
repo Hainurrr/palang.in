@@ -79,7 +79,7 @@ def render_draft_email(
     status_line = (
         f"APPROVED oleh {approved_by} pada {approved_at}"
         if approved_by
-        else "PENDING_REVIEW (Menunggu persetujuan manusia — belum disetujui)"
+        else "PENDING_REVIEW (Menunggu persetujuan manusia - belum disetujui)"
     )
 
     domain_lines = []
@@ -122,7 +122,7 @@ def render_draft_email(
             "persetujuan eksplisit operator manusia (Human-in-the-Loop).",
             "",
             "Hormat kami,",
-            "PALANG.IN — Autonomous Takedown Agent (Human-in-the-Loop)",
+            "PALANG.IN - Autonomous Takedown Agent (Human-in-the-Loop)",
         ]
     )
 

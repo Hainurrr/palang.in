@@ -7,7 +7,7 @@ if exist ".venv\Scripts\python.exe" set "PY_EXE=.venv\Scripts\python.exe"
 if not defined STREAMLIT_PORT set "STREAMLIT_PORT=8501"
 
 echo ====================================================================
-echo   P A L [A] N G . [I] N  —  1-Click Demo Launcher
+echo   P A L [A] N G . [I] N  -  1-Click Demo Launcher
 echo ====================================================================
 echo [1/3] Menjalankan demo_preflight.py...
 "%PY_EXE%" scripts\demo_preflight.py

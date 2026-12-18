@@ -994,7 +994,7 @@ def generate_mock_sandbox_reports(
                 {"from_url": "https://walk-the-talk.pages.dev/", "to_url": "https://stealth-amp.example.invalid/amp/go", "status": 302},
                 {"from_url": "https://stealth-amp.example.invalid/amp/go", "to_url": "https://portal-daftar99.example.invalid/register?ref=stealth01", "status": 301},
             ],
-            "body_text": "Selamat datang — klaim bonus new member slot gacor maxwin RTP live pragmatic deposit instan.",
+            "body_text": "Selamat datang - klaim bonus new member slot gacor maxwin RTP live pragmatic deposit instan.",
             "favicon": _make_svg_favicon((245, 158, 11), (17, 17, 17), "W"),
         },
         {

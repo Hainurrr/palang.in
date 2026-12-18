@@ -567,7 +567,7 @@ def run_benchmark(
 
     # Generate concise Markdown report
     lines = [
-        "# PALANG.IN — Benchmark Report (CPU Inference & Pages.dev Evaluation)",
+        "# PALANG.IN - Benchmark Report (CPU Inference & Pages.dev Evaluation)",
         "",
         f"- **Generated:** `{summary['generated_at']}`",
         f"- **Device:** `{ov_device}` (Logical Cores: `{summary['environment']['cpu_cores_logical']}`, OpenVINO `{summary['environment']['openvino_version']}`)",
@@ -613,7 +613,7 @@ def run_benchmark(
     lines.extend(
         [
             "",
-            f"## 3. Sanity Probe — Held-Out Test Split ({probe_backend_key})",
+            f"## 3. Sanity Probe - Held-Out Test Split ({probe_backend_key})",
             "",
             "| Domain | Group | Source | Label | Risk Score | Blocked (`0.50`) | Blocked (`cal`) |",
             "| :--- | :--- | :--- | :---: | ---: | :---: | :---: |",
@@ -628,7 +628,7 @@ def run_benchmark(
     lines.extend(
         [
             "",
-            f"## 4. Error Analysis — Subset `pages.dev` ({probe_backend_key}, thr={cal_threshold:.2f})",
+            f"## 4. Error Analysis - Subset `pages.dev` ({probe_backend_key}, thr={cal_threshold:.2f})",
             "",
             f"- **False Positives:** `{pages_dev_errors['fp_count']}` / `{pages_dev_errors['total_neg']}`",
             f"- **False Negatives:** `{pages_dev_errors['fn_count']}` / `{pages_dev_errors['total_pos']}`",

@@ -346,7 +346,7 @@ def main() -> None:
 
     res = run_preflight(check_upstream=not args.offline)
     print("=" * 72)
-    print("  P A L [A] N G . [I] N  —  Demo Readiness Preflight Check")
+    print("  P A L [A] N G . [I] N  -  Demo Readiness Preflight Check")
     print("=" * 72)
     for item in res["checks"]:
         print(f"  [{item['status']:4s}] {item['name']:32s} : {item['detail']}")

@@ -53,7 +53,7 @@ Panduan praktis eksekusi demo 100% lokal (Intel OpenVINO INT8 + SQLite WAL + Str
 ## 3. Pengaturan HP Demo (Android & iOS)
 
 Agar HP benar-benar mengirim DNS ke laptop Port 53 (tidak memintas lewat seluler atau DoH/DoT):
-1. **Matikan Data Seluler / Hindari Pindah ke 4G–5G:**
+1. **Matikan Data Seluler / Hindari Pindah ke 4G-5G:**
    - Aktifkan **Airplane Mode (Mode Pesawat)** → lalu nyalakan **Wi-Fi ON** ke jaringan TP-Link AC1200. *(Ini paling ampuh mencegah Android/iOS diam-diam berpindah ke data seluler ketika situs judol diblokir).*
 2. **Android (Private DNS & Chrome):**
    - **Settings → Network & internet / Connections → More connection settings → Private DNS**: pilih **Automatic** (jangan pilih *Private DNS provider hostname* seperti `dns.google` / `one.one.one.one`).

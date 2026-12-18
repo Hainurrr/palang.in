@@ -161,6 +161,7 @@ div.block-container {
     font-weight: 700 !important;
 }
 [data-testid="stSidebar"] [data-testid="stButton"] button,
+[data-testid="stSidebar"] [data-testid="stPopover"] button,
 [data-testid="stSidebar"] button[kind="secondary"],
 [data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] {
     background-color: var(--palang-primary-rail) !important;
@@ -168,14 +169,49 @@ div.block-container {
     border: 1px solid #4CA5C2 !important;
 }
 [data-testid="stSidebar"] [data-testid="stButton"] button *,
+[data-testid="stSidebar"] [data-testid="stPopover"] button *,
 [data-testid="stSidebar"] button[kind="secondary"] *,
 [data-testid="stSidebar"] button[data-testid="stBaseButton-secondary"] * {
     color: var(--palang-ink-rail) !important;
 }
 [data-testid="stSidebar"] [data-testid="stButton"] button:hover,
+[data-testid="stSidebar"] [data-testid="stPopover"] button:hover,
 [data-testid="stSidebar"] button[kind="secondary"]:hover {
     background-color: #145F7A !important;
     border-color: #9EE2F5 !important;
+}
+[data-testid="stPopoverBody"] {
+    background-color: var(--palang-surface) !important;
+    color: var(--palang-ink) !important;
+}
+[data-testid="stPopoverBody"] p,
+[data-testid="stPopoverBody"] li,
+[data-testid="stPopoverBody"] strong {
+    color: var(--palang-ink) !important;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(158, 226, 245, 0.4) !important;
+    color: var(--palang-ink-rail) !important;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button * {
+    color: var(--palang-ink-rail) !important;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button:hover {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"] {
+    background-color: var(--palang-surface) !important;
+    border-color: var(--palang-surface) !important;
+    color: var(--palang-primary) !important;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[aria-pressed="true"] *,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[kind="segmented_controlActive"] *,
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button[data-testid="stBaseButton-segmented_controlActive"] * {
+    color: var(--palang-primary) !important;
+    font-weight: 700 !important;
 }
 [data-testid="stSidebar"] [data-testid="stBaseButton-headerNoPadding"],
 [data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {

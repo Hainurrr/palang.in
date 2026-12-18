@@ -90,7 +90,7 @@ class EvidencePacket:
 
     def to_markdown(self) -> str:
         lines = [
-            f"# PALANG.IN — Paket Bukti Penindakan (`{self.packet_id}`)",
+            f"# PALANG.IN - Paket Bukti Penindakan (`{self.packet_id}`)",
             "",
             f"- **Target Chokepoint:** `{self.target_type}:{self.target_value}`",
             f"- **Rekomendasi Penerima:** {self.recommended_recipient_role} (`{self.recommended_recipient_email}`)",

@@ -22,12 +22,12 @@
 
 ```text
 palang.in/
-├── config/settings.yaml                   # Konfigurasi terpusat seluruh Fase 1–4
+├── config/settings.yaml                   # Konfigurasi terpusat seluruh Fase 1-4
 ├── requirements.txt                       # Dependensi inti + Dashboard
-├── requirements-full.txt                  # Dependensi lengkap Fase 1–4 (kompatibel Python 3.14)
+├── requirements-full.txt                  # Dependensi lengkap Fase 1-4 (kompatibel Python 3.14)
 ├── .env.example                           # Template environment variables (SMTP/Webhook/Sandbox/DNS)
-├── scripts/                               # Skrip run_dns/dashboard, start_demo.bat, setup_firewall_port53.bat, demo_preflight.py
-├── models/openvino/                       # Model OpenVINO IR siap pakai (CharCNN INT8 & Visual FP16)
+├── scripts/                               # run_dns/dashboard, start_demo.bat, setup_firewall_port53.bat, demo_preflight.py, retrain_from_curated.py
+├── models/openvino/                       # Model OpenVINO IR siap pakai (CharCNN INT8, Visual FP16, & MobileNetV3-Small FP32/FP16/INT8)
 ├── data/processed/                        # Artefak ringkasan Fase 1, 3, 4 siap pakai untuk demo
 ├── src/
 │   ├── data_prep/                         # fetch_negatives.py, build_dataset.py
@@ -36,9 +36,9 @@ palang.in/
 │   ├── dns_firewall/                      # db.py, classifier_client.py, dns_server.py
 │   ├── graph_intel/                       # graph_denoiser.py, chokepoint_mapper.py
 │   ├── takedown_agent/                    # evidence_builder.py, draft_emailer.py
-│   ├── radar_sandbox/                     # certstream_listener.py, playwright_sandbox.py
-│   └── dashboard/                         # app.py, style.css, & static/fonts (Operasional Harian & Intelijen)
-└── tests/                                 # Suite pytest lengkap + headless Streamlit AppTest
+│   ├── radar_sandbox/                     # certstream_listener.py, playwright_sandbox.py, enrichment_queue.py
+│   └── dashboard/                         # app.py (router), shared.py, helpers.py, i18n.py (ID/EN), tabs/ (7 tab), style.css, static/fonts
+└── tests/                                 # Suite 88 pytest + headless Streamlit AppTest (ID & EN)
 ```
 
 ---
@@ -47,7 +47,7 @@ palang.in/
 
 ### Prasyarat & Artefak Siap Pakai
 - **Kebutuhan sistem:** Git dan Python `3.10+` (terverifikasi di Python `3.14.3` Windows 11 + Intel OpenVINO Toolkit standalone `2026.4.0`).
-- **Langsung bisa dijalankan tanpa training ulang:** Model OpenVINO IR (`models/openvino/int8/char_cnn.{xml,bin}` & `models/openvino/visual/fp16/visual_embedder.{xml,bin}`), font lokal (`src/dashboard/static/fonts/`), serta artefak Fase 3–4 (`data/processed/`) sudah tersedia di repositori. Database SQLite `data/db/palang_in.db` juga dibuat dan di-seed otomatis (`48` entri whitelist) saat server atau dashboard dijalankan pertama kali.
+- **Langsung bisa dijalankan tanpa training ulang:** Model OpenVINO IR (`models/openvino/int8/char_cnn.{xml,bin}` & `models/openvino/visual/fp16/visual_embedder.{xml,bin}`), font lokal (`src/dashboard/static/fonts/`), serta artefak Fase 3-4 (`data/processed/`) sudah tersedia di repositori. Database SQLite `data/db/palang_in.db` juga dibuat dan di-seed otomatis (`48` entri whitelist) saat server atau dashboard dijalankan pertama kali.
 
 ### 1. Clone Repositori
 ```bash
@@ -86,7 +86,7 @@ python -m pip install --upgrade pip
 # Inti + Dashboard (sudah termasuk torch, pillow, beautifulsoup4 untuk app.py)
 pip install -r requirements.txt
 
-# Atau lengkap Fase 1–4 (menambah websocket-client, playwright, torchvision):
+# Atau lengkap Fase 1-4 (menambah websocket-client, playwright, torchvision):
 pip install -r requirements-full.txt
 ```
 
@@ -135,7 +135,7 @@ Lalu salin templat konfigurasi lingkungan `.env.example` menjadi `.env`:
 
 ---
 
-## Menjalankan Pipeline Lengkap (Fase 1–4)
+## Menjalankan Pipeline Lengkap (Fase 1-4)
 
 ### Fase 1: Dataset Negatif, CharCNN 1D, OpenVINO IR & Benchmark
 ```bash
@@ -170,7 +170,7 @@ python -m src.dns_firewall.dns_server --port 5353
 scripts\run_dashboard.bat    # atau: bash scripts/run_dashboard.sh
 ```
 
-Lihat [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) untuk panduan langkah demi langkah demo 1 laptop dan demo *live* Wi-Fi router (TP-Link AC1200 + iPhone/Android).
+Lihat [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) untuk panduan langkah demi langkah demo 1 laptop dan demo *live* Wi-Fi router (TP-Link AC1200 + HP).
 
 #### Panduan Mengarahkan *Primary DNS* pada Router Lokal
 1. Pastikan mesin server PALANG.IN terhubung ke LAN/Wi-Fi dengan IP statis (misalnya `192.168.1.50`) dan `run_dns.bat`/`run_dns.sh` berjalan di Port 53.
@@ -221,7 +221,7 @@ python -m src.ai_models.visual_embedding --export --analyze-sandbox
 
 ## Pengujian Lokal Otomatis
 
-Jalankan seluruh suite pengujian (`pytest` unit, integrasi model/DNS/graf/sandbox/visual, dan *headless* Streamlit `AppTest` untuk mode **Operasional Harian** dan **Intelijen & Investigasi** mencakup semua 7 area fungsional):
+Jalankan seluruh suite pengujian (**88 test** `pytest` unit, integrasi model/DNS/graf/sandbox/visual/takedown/retrain/enrichment, serta *headless* Streamlit `AppTest` untuk mode **Operasional Harian** dan **Intelijen & Investigasi** dalam bahasa **ID** dan **EN**):
 
 ```bash
 python -m pytest tests/ -v
