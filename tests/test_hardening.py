@@ -339,6 +339,69 @@ def test_demo_preflight_passes() -> None:
         assert by_name[required_pass] == "PASS"
 
 
+def test_apex_institutional_suffix_uses_protected_threshold() -> None:
+    """Apex institutional suffixes (go.id/sch.id) must also get the 0.97 guardrail."""
+    client = DomainClassifierClient(
+        score_fn=lambda d: 0.93,
+        threshold=0.89,
+        protected_suffixes=["go.id", "ac.id", "mil.id", "sch.id"],
+        protected_suffix_threshold=0.97,
+    )
+    apex = client.classify("sch.id")
+    assert apex.threshold == 0.97
+    assert apex.blocked is False
+
+    sub = client.classify("sekolah.sch.id")
+    assert sub.threshold == 0.97
+    assert sub.blocked is False
+
+    plain = client.classify("contoh.com")
+    assert plain.threshold == 0.89
+    assert plain.blocked is True
+
+
+def test_prune_dns_logs_removes_only_old_rows(tmp_path: Path) -> None:
+    db = FirewallDB(tmp_path / "prune.db")
+    old_ts = "2020-01-01T00:00:00.000Z"
+    for idx in range(2):
+        db.log_dns_query(
+            client_ip="192.168.0.10",
+            query_domain=f"old{idx}.com",
+            normalized_domain=f"old{idx}.com",
+            qtype="A",
+            action="ALLOWED",
+            reason="openvino_safe",
+            risk_score=0.01,
+            threshold=0.89,
+            is_pages_dev=False,
+            cache_hit=False,
+            inference_ms=0.1,
+            total_ms=0.2,
+            timestamp=old_ts,
+        )
+    db.log_dns_query(
+        client_ip="192.168.0.10",
+        query_domain="fresh.com",
+        normalized_domain="fresh.com",
+        qtype="A",
+        action="ALLOWED",
+        reason="openvino_safe",
+        risk_score=0.01,
+        threshold=0.89,
+        is_pages_dev=False,
+        cache_hit=False,
+        inference_ms=0.1,
+        total_ms=0.2,
+    )
+
+    assert db.prune_dns_logs(30.0) == 2
+    remaining = db.get_recent_logs(limit=10)
+    assert [r["normalized_domain"] for r in remaining] == ["fresh.com"]
+    # Non-positive retention disables pruning.
+    assert db.prune_dns_logs(0) == 0
+    assert len(db.get_recent_logs(limit=10)) == 1
+
+
 def test_brand_logo_svg_dark_rendering_and_header() -> None:
     light_svg = build_brand_logo_svg(icon_only=False)
     dark_svg = build_brand_logo_svg(icon_only=False, theme="dark")

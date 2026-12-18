@@ -207,6 +207,12 @@ class DomainClassifierClient:
         self._wl_signature: tuple[int, int, str] | None = None
         self._last_wl_sync_mono: float = 0.0
 
+        self._bl_lock = threading.Lock()
+        self._bl_exact: set[str] = set()
+        self._bl_suffixes: set[str] = set()
+        self._bl_signature: tuple[int, int, str] | None = None
+        self._last_bl_sync_mono: float = 0.0
+
         if static_whitelist:
             for raw in static_whitelist:
                 norm = normalize_domain(str(raw))
@@ -238,6 +244,7 @@ class DomainClassifierClient:
 
         if self.db is not None:
             self.refresh_whitelist()
+            self.refresh_blocklist()
 
     @classmethod
     def from_config(
@@ -363,6 +370,61 @@ class DomainClassifierClient:
         if sig != self._wl_signature:
             self.refresh_whitelist()
 
+    def refresh_blocklist(self) -> None:
+        """Reload blocklist from SQLite and evict cached entries for newly blocked domains."""
+        if self.db is None:
+            return
+        sig = self.db.get_blocklist_signature()
+        entries = self.db.get_blocklist_entries()
+
+        new_exact: set[str] = set()
+        new_suffixes: set[str] = set()
+        for row in entries:
+            dom = str(row["domain"])
+            new_exact.add(dom)
+            if dom not in SHARED_CLOUD_SUFFIXES:
+                new_suffixes.add(dom)
+
+        with self._bl_lock:
+            added_exact = new_exact - self._bl_exact
+            added_suffixes = new_suffixes - self._bl_suffixes
+            self._bl_exact = new_exact
+            self._bl_suffixes = new_suffixes
+            self._bl_signature = sig
+            self._last_bl_sync_mono = time.monotonic()
+
+        for dom in added_exact:
+            self.cache.invalidate(dom)
+        for suf in added_suffixes:
+            self.cache.invalidate_suffix(suf)
+
+    def _sync_blocklist_if_needed(self) -> None:
+        if self.db is None:
+            return
+        now = time.monotonic()
+        if (
+            self.whitelist_sync_interval_sec > 0
+            and self._bl_signature is not None
+            and (now - self._last_bl_sync_mono) < self.whitelist_sync_interval_sec
+        ):
+            return
+        sig = self.db.get_blocklist_signature()
+        self._last_bl_sync_mono = now
+        if sig != self._bl_signature:
+            self.refresh_blocklist()
+
+    def _check_blocklist(self, norm: str) -> tuple[bool, str | None]:
+        self._sync_blocklist_if_needed()
+        labels = norm.split(".")
+        parents = [".".join(labels[i:]) for i in range(1, max(1, len(labels) - 1))]
+        with self._bl_lock:
+            if norm in self._bl_exact:
+                return True, norm
+            for parent in parents:
+                if parent in self._bl_suffixes:
+                    return True, parent
+        return False, None
+
     def _check_whitelist(self, norm: str) -> tuple[bool, str | None, str]:
         self._sync_whitelist_if_needed()
         labels = norm.split(".")
@@ -402,7 +464,7 @@ class DomainClassifierClient:
             return float(override), False
         if self.protected_suffixes and self.protected_suffix_threshold is not None:
             for suf in self.protected_suffixes:
-                if norm.endswith(f".{suf}"):
+                if norm == suf or norm.endswith(f".{suf}"):
                     return max(self.threshold, self.protected_suffix_threshold), True
         return self.threshold, False
 
@@ -434,7 +496,26 @@ class DomainClassifierClient:
                 backend=self.backend,
             )
 
-        # 2. Whitelist check FIRST (human-in-the-loop override & seed domains).
+        # 2. Human-confirmed blocklist check (wins over whitelist & model score).
+        is_bl, bl_match = self._check_blocklist(norm)
+        if is_bl:
+            return ClassificationResult(
+                domain=domain,
+                normalized_domain=norm,
+                action="BLOCKED",
+                blocked=True,
+                risk_score=1.0,
+                threshold=eff_threshold,
+                is_pages_dev=is_pd,
+                cache_hit=False,
+                whitelisted=False,
+                whitelist_match=None,
+                reason="blocklist_hit",
+                inference_ms=0.0,
+                backend=self.backend,
+            )
+
+        # 3. Whitelist check (human-in-the-loop override & seed domains).
         is_wl, wl_match, wl_reason = self._check_whitelist(norm)
         if is_wl:
             return ClassificationResult(
@@ -453,7 +534,7 @@ class DomainClassifierClient:
                 backend=self.backend,
             )
 
-        # 3. In-memory LRU cache lookup.
+        # 4. In-memory LRU cache lookup.
         cached_score = self.cache.get(norm)
         if cached_score is not None:
             is_blocked = cached_score >= eff_threshold
@@ -481,7 +562,7 @@ class DomainClassifierClient:
                 backend=self.backend,
             )
 
-        # 4. Local OpenVINO inference.
+        # 5. Local OpenVINO inference.
         score, infer_ms = self._infer_score(norm)
         self.cache.put(norm, score)
         is_blocked = score >= eff_threshold

@@ -7,7 +7,7 @@ import json
 import re
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
 
@@ -226,6 +226,31 @@ class FirewallDB:
                 CREATE INDEX IF NOT EXISTS idx_whitelist_domain
                     ON whitelist(domain);
 
+                CREATE TABLE IF NOT EXISTS blocklist (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    domain TEXT NOT NULL UNIQUE,
+                    source TEXT NOT NULL DEFAULT 'manual',
+                    note TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_blocklist_domain
+                    ON blocklist(domain);
+
+                CREATE TABLE IF NOT EXISTS enrichment_queue (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    domain TEXT NOT NULL UNIQUE,
+                    status TEXT NOT NULL DEFAULT 'PENDING',
+                    risk_score REAL NOT NULL DEFAULT 0.0,
+                    enrichment_score REAL NOT NULL DEFAULT 0.0,
+                    signals_json TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_enrichment_status
+                    ON enrichment_queue(status);
+
                 CREATE TABLE IF NOT EXISTS benchmarks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     recorded_at TEXT NOT NULL,
@@ -436,6 +461,166 @@ class FirewallDB:
 
         return False, None
 
+    def add_blocklist(
+        self,
+        domain: str,
+        source: str = "manual",
+        note: str = "",
+    ) -> str:
+        """Add or update a domain in the human-confirmed blocklist; return normalized name."""
+        norm = normalize_domain(domain)
+        if not norm:
+            raise ValueError(f"Domain blocklist tidak valid: {domain!r}")
+        now_ts = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO blocklist (domain, source, note, created_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(domain) DO UPDATE SET
+                    source = excluded.source,
+                    note = CASE WHEN excluded.note != '' THEN excluded.note ELSE blocklist.note END,
+                    created_at = excluded.created_at
+                """,
+                (norm, str(source or "manual"), str(note or ""), now_ts),
+            )
+        return norm
+
+    def remove_blocklist(self, domain: str) -> bool:
+        """Remove a domain from the blocklist; return True if a row was deleted."""
+        norm = normalize_domain(domain)
+        if not norm:
+            return False
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM blocklist WHERE domain = ?", (norm,))
+            return cur.rowcount > 0
+
+    def get_blocklist_entries(self) -> list[dict]:
+        """Return all blocklist rows ordered alphabetically by domain."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, domain, source, note, created_at
+                FROM blocklist
+                ORDER BY domain ASC
+                """
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def get_blocklist_signature(self) -> tuple[int, int, str]:
+        """Return lightweight `(count, max_id, max_created_at)` signature for live sync."""
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT COUNT(*) AS cnt,
+                       COALESCE(MAX(id), 0) AS max_id,
+                       COALESCE(MAX(created_at), '') AS max_ts
+                FROM blocklist
+                """
+            ).fetchone()
+            return (int(row["cnt"]), int(row["max_id"]), str(row["max_ts"]))
+
+    def is_blocklisted(self, domain: str) -> tuple[bool, str | None]:
+        """Check whether `domain` matches an exact or parent blocklist entry."""
+        norm = normalize_domain(domain)
+        if not norm:
+            return False, None
+
+        labels = norm.split(".")
+        parents = [".".join(labels[i:]) for i in range(1, max(1, len(labels) - 1))]
+        with self._connect() as conn:
+            exact = conn.execute(
+                "SELECT domain FROM blocklist WHERE domain = ? LIMIT 1",
+                (norm,),
+            ).fetchone()
+            if exact is not None:
+                return True, str(exact["domain"])
+
+            if parents:
+                placeholders = ",".join("?" for _ in parents)
+                parent_row = conn.execute(
+                    f"""
+                    SELECT domain
+                    FROM blocklist
+                    WHERE domain IN ({placeholders})
+                    ORDER BY length(domain) DESC
+                    LIMIT 1
+                    """,
+                    parents,
+                ).fetchone()
+                if parent_row is not None:
+                    return True, str(parent_row["domain"])
+
+        return False, None
+
+    def enqueue_enrichment(self, domain: str, risk_score: float = 0.0) -> bool:
+        """Insert a domain into the enrichment queue if not already present."""
+        norm = normalize_domain(domain)
+        if not norm:
+            return False
+        now_ts = utc_now_iso()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                INSERT OR IGNORE INTO enrichment_queue
+                    (domain, status, risk_score, enrichment_score, signals_json, created_at, updated_at)
+                VALUES (?, 'PENDING', ?, 0.0, '', ?, ?)
+                """,
+                (norm, float(risk_score), now_ts, now_ts),
+            )
+            return cur.rowcount > 0
+
+    def get_pending_enrichment(self, limit: int = 20) -> list[dict]:
+        """Return pending enrichment queue items ordered oldest first."""
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM enrichment_queue
+                WHERE status = 'PENDING'
+                ORDER BY id ASC
+                LIMIT ?
+                """,
+                (max(1, int(limit)),),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def update_enrichment(
+        self,
+        domain: str,
+        status: str,
+        score: float = 0.0,
+        signals_json: str = "",
+    ) -> bool:
+        """Update enrichment queue item status, score, and signals."""
+        norm = normalize_domain(domain)
+        if not norm:
+            return False
+        now_ts = utc_now_iso()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """
+                UPDATE enrichment_queue
+                SET status = ?, enrichment_score = ?, signals_json = ?, updated_at = ?
+                WHERE domain = ?
+                """,
+                (str(status), float(score), str(signals_json), now_ts, norm),
+            )
+            return cur.rowcount > 0
+
+    def get_enrichment_entries(self, status: str | None = None) -> list[dict]:
+        """Return enrichment queue entries, optionally filtered by status."""
+        with self._connect() as conn:
+            if status and status.upper() != "ALL":
+                rows = conn.execute(
+                    "SELECT * FROM enrichment_queue WHERE status = ? ORDER BY id DESC",
+                    (status.upper(),),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM enrichment_queue ORDER BY id DESC"
+                ).fetchall()
+            return [dict(r) for r in rows]
+
     def log_dns_query(
         self,
         client_ip: str,
@@ -492,6 +677,17 @@ class FirewallDB:
         """Delete demo query rows from `dns_logs` without altering whitelist or benchmarks."""
         with self._connect() as conn:
             cur = conn.execute("DELETE FROM dns_logs")
+            return max(0, int(cur.rowcount))
+
+    def prune_dns_logs(self, retention_days: float = 30.0) -> int:
+        """Delete `dns_logs` rows older than `retention_days` (ISO-8601 UTC lexicographic cutoff)."""
+        days = float(retention_days)
+        if days <= 0:
+            return 0
+        cutoff_dt = datetime.now(timezone.utc) - timedelta(days=days)
+        cutoff_iso = cutoff_dt.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM dns_logs WHERE timestamp < ?", (cutoff_iso,))
             return max(0, int(cur.rowcount))
 
     def delete_dns_logs_for_domain(self, domain: str, action: str | None = None) -> int:

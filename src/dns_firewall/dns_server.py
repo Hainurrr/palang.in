@@ -795,12 +795,16 @@ class PalangDNSServer:
         port: int = 53,
         heartbeat_interval_sec: float = 5.0,
         enable_tcp: bool = True,
+        log_retention_days: float = 30.0,
     ) -> None:
         self.resolver = resolver
         self.host = str(host)
         self.port = int(port)
         self.heartbeat_interval_sec = max(0.5, float(heartbeat_interval_sec))
         self.enable_tcp = bool(enable_tcp)
+        self.log_retention_days = max(0.0, float(log_retention_days))
+        self._last_prune_mono: float = 0.0
+        self._prune_interval_sec: float = 3600.0
 
         self._tcp_server: _ThreadedTCPServer | None = None
         if self.enable_tcp:
@@ -865,10 +869,24 @@ class PalangDNSServer:
             started_at=self._started_at,
         )
 
+    def _maybe_prune_logs(self, force: bool = False) -> None:
+        """Prune `dns_logs` older than `log_retention_days` at most once per hour."""
+        if self.log_retention_days <= 0:
+            return
+        now = time.monotonic()
+        if not force and (now - self._last_prune_mono) < self._prune_interval_sec:
+            return
+        self._last_prune_mono = now
+        try:
+            self.resolver.db.prune_dns_logs(self.log_retention_days)
+        except Exception:
+            pass
+
     def _heartbeat_loop(self) -> None:
         while not self._stop_event.wait(self.heartbeat_interval_sec):
             try:
                 self._write_heartbeat("RUNNING")
+                self._maybe_prune_logs()
                 diag = get_network_diagnostics(previous_lan_ip=self.last_detected_lan_ip)
                 if diag["ip_changed"]:
                     print(
@@ -887,6 +905,7 @@ class PalangDNSServer:
         self._stop_event.clear()
         self._started_at = utc_now_iso()
         self._write_heartbeat("RUNNING")
+        self._maybe_prune_logs(force=True)
 
         self._server_thread = threading.Thread(
             target=self._server.serve_forever,
@@ -1080,6 +1099,7 @@ def main() -> None:
             port=opts["port"],
             heartbeat_interval_sec=float(dns_cfg.get("heartbeat_interval_sec", 5.0)),
             enable_tcp=opts["enable_tcp"],
+            log_retention_days=float(dns_cfg.get("log_retention_days", 30.0)),
         )
     except (PermissionError, OSError) as exc:
         print(diagnose_port_bind_error(opts["host"], opts["port"], exc), file=sys.stderr)

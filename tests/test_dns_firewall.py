@@ -613,3 +613,47 @@ def test_trusted_parent_seed_whitelist_subdomains_and_cache_eviction(tmp_path: P
     )
     assert rep_gateway.header.rcode == RCODE.NOERROR
     assert str(rep_gateway.rr[0].rdata) == "93.184.216.34"
+
+
+def test_blocklist_precedence_sync_and_shared_cloud_exact_only(tmp_path: Path) -> None:
+    """Human-confirmed blocklist wins over whitelist & model score and syncs cross-process."""
+    db = FirewallDB(tmp_path / "blocklist.db")
+    db.add_whitelist("slotgacor88.pages.dev", match_subdomains=False, source="dashboard_1click")
+    client = DomainClassifierClient(
+        score_fn=lambda d: 0.05,
+        db=db,
+        threshold=0.89,
+        whitelist_sync_interval_sec=0.0,
+    )
+
+    # Low model score + whitelisted -> ALLOWED/WHITELISTED before blocklist.
+    before = client.classify("slotgacor88.pages.dev")
+    assert before.blocked is False
+
+    # Human confirms judol -> blocklist wins over whitelist and model score.
+    db.add_blocklist("slotgacor88.pages.dev", source="curated_feedback", note="uji")
+    after = client.classify("slotgacor88.pages.dev")
+    assert after.blocked is True
+    assert after.action == "BLOCKED"
+    assert after.reason == "blocklist_hit"
+    assert after.risk_score == 1.0
+
+    # Cross-process: a second DB connection adds a domain; client picks it up via signature.
+    db_other = FirewallDB(tmp_path / "blocklist.db")
+    db_other.add_blocklist("stealth-gamble.xyz", source="manual")
+    cross = client.classify("stealth-gamble.xyz")
+    assert cross.blocked is True
+    assert cross.reason == "blocklist_hit"
+
+    # Shared cloud root in blocklist is exact-only: bare pages.dev does not block tenants.
+    db.add_blocklist("pages.dev", source="manual")
+    client.refresh_blocklist()
+    assert client.classify("pages.dev").blocked is True
+    assert client.classify("random-tenant.pages.dev").blocked is False
+
+    # Removing blocklist restores whitelist precedence.
+    assert db.remove_blocklist("slotgacor88.pages.dev") is True
+    client.refresh_blocklist()
+    restored = client.classify("slotgacor88.pages.dev")
+    assert restored.blocked is False
+    assert restored.action == "WHITELISTED"

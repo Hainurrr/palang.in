@@ -124,6 +124,7 @@ dns_firewall:
   enable_stale_on_upstream_error: true
   stale_max_age_sec: 300
   stale_reply_ttl_sec: 15
+  log_retention_days: 30
   anonymize_client_ip_in_exports: true
   protected_suffix_threshold: 0.97
   protected_suffixes:
