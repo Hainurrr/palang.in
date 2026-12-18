@@ -566,7 +566,7 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
 
             left_col, right_col = st.columns([1.45, 1.15])
             with left_col:
-                lex_score = float(rep.get("lexical_risk_score", 0))
+                lex_score = float(rep.get("lexical_risk_score", rep.get("lexical_score", 0)) or 0)
                 lex_thr = float(rep.get("lexical_threshold", 0.89))
                 if rep.get("is_stealth_domain"):
                     st.error(
@@ -586,11 +586,30 @@ def _render_radar_sandbox_tab(cfg: dict, classifier: DomainClassifierClient) -> 
                         ),
                         title=tr("Halaman judol terkonfirmasi", "Confirmed gambling page"),
                     )
+                elif lex_score >= lex_thr:
+                    st.warning(
+                        tr(
+                            f"Skor leksikal `{lex_score:.4f} >= {lex_thr:.2f}` sudah dipalang oleh AI DNS, "
+                            f"namun konten sandbox tidak menampilkan muatan judol aktif "
+                            f"(halaman mungkin sudah mati, terblokir ISP, atau tertahan Cloudflare; "
+                            f"`stealth_score={rep.get('stealth_score', 0):.2f}`).",
+                            f"Lexical score `{lex_score:.4f} >= {lex_thr:.2f}` is already blocked by DNS AI, "
+                            f"while sandbox content showed no active gambling payload "
+                            f"(page may be offline, ISP-blocked, or behind a Cloudflare challenge; "
+                            f"`stealth_score={rep.get('stealth_score', 0):.2f}`).",
+                        ),
+                        title=tr(
+                            "Dipalang AI DNS (Konten Sandbox Tidak Terkonfirmasi)",
+                            "Blocked by DNS AI (Sandbox Content Unconfirmed)",
+                        ),
+                    )
                 else:
                     st.success(
                         tr(
-                            f"Skor leksikal `{lex_score:.4f}` di bawah ambang risiko.",
-                            f"Lexical score `{lex_score:.4f}` below risk threshold.",
+                            f"Skor leksikal `{lex_score:.4f}` di bawah ambang risiko (`{lex_thr:.2f}`) "
+                            "dan tidak ditemukan sinyal judol pada konten sandbox.",
+                            f"Lexical score `{lex_score:.4f}` is below the risk threshold (`{lex_thr:.2f}`) "
+                            "and no gambling signals were found in sandbox content.",
                         ),
                         title=tr("Halaman bersih / non-judol", "Clean / benign page"),
                     )

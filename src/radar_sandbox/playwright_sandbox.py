@@ -83,6 +83,13 @@ GAMBLING_KEYWORDS: tuple[str, ...] = (
     "gacor",
     "maxwin",
     "togel",
+    "toto",
+    "situs toto",
+    "toto togel",
+    "toto 4d",
+    "slot 4d",
+    "slot online",
+    "bandar togel",
     "scatter",
     "deposit",
     "withdraw",
@@ -93,6 +100,8 @@ GAMBLING_KEYWORDS: tuple[str, ...] = (
     "bandar",
     "zeus",
     "mahjong ways",
+    "live casino",
+    "sbobet",
     "bonus new member",
     "situs resmi",
     "link alternatif",
@@ -448,6 +457,8 @@ def extract_page_signals(
         part for part in [page_title, meta_desc, soup.get_text(" ", strip=True)] if part
     ).lower()
     gambling_keywords_found = [kw for kw in GAMBLING_KEYWORDS if kw in visible_text]
+    title_meta_lower = f"{page_title} {meta_desc}".lower()
+    title_gambling_keywords = [kw for kw in GAMBLING_KEYWORDS if kw in title_meta_lower]
 
     known_set = {k.lower() for k in (known_chokepoint_ids or set())}
     all_extracted_lower = [x.lower() for x in (tracker_ids + livechat_ids)]
@@ -465,8 +476,11 @@ def extract_page_signals(
         stealth_score += 0.20
         stealth_reasons.append(f"external_cta({','.join(cta_hosts[:3])})")
     if gambling_keywords_found:
-        stealth_score += min(0.35, 0.08 * len(gambling_keywords_found))
+        stealth_score += min(0.40, 0.10 * len(gambling_keywords_found))
         stealth_reasons.append(f"gambling_keywords({len(gambling_keywords_found)})")
+    if title_gambling_keywords:
+        stealth_score += 0.20
+        stealth_reasons.append(f"title_gambling_keywords({','.join(title_gambling_keywords[:3])})")
     if tracker_ids or livechat_ids:
         stealth_score += 0.10
         stealth_reasons.append("syndicate_tracker_or_livechat")
@@ -815,6 +829,10 @@ class PlaywrightSandbox:
                     page.route("**/*", _route_guard)
 
                     resp = page.goto(validated_url, wait_until="domcontentloaded", timeout=self.timeout_ms)
+                    try:
+                        page.wait_for_load_state("networkidle", timeout=min(4000, self.timeout_ms))
+                    except Exception:
+                        pass
                     status_code = int(resp.status) if resp is not None else None
                     final_url = page.url or validated_url
                     raw_html = page.content() or ""

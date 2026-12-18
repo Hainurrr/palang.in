@@ -324,7 +324,9 @@ def test_dashboard_optional_auth_helpers_and_apptest_gate(monkeypatch: pytest.Mo
     assert "Live Firewall & Log" in [t.label for t in at.tabs]
 
 
-def test_demo_preflight_passes() -> None:
+def test_demo_preflight_passes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ALLOW_LIVE_SANDBOX", raising=False)
+    monkeypatch.delenv("CURATED_AUTO_RETRAIN", raising=False)
     res = run_preflight(project_root=PROJECT_ROOT, check_upstream=False)
     assert res["overall_ok"] is True
     assert res["counts"]["FAIL"] == 0
