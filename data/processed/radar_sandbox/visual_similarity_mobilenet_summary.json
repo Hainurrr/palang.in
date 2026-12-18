@@ -1,0 +1,365 @@
+{
+  "generated_at_utc": "2026-12-18T04:16:41+00:00",
+  "backbone": "mobilenet_v3_small",
+  "fallback_used": false,
+  "backend": "openvino_visual_mobilenet_v3_small_fp16",
+  "xml_path": "models/openvino/visual_mobilenet_v3_small/fp16/visual_embedder.xml",
+  "image_size": 224,
+  "embedding_dim": 128,
+  "threshold": 0.85,
+  "stats": {
+    "screenshots_embedded": 8,
+    "mean_inference_ms": 13.6558,
+    "polymorphic_pairs_detected": 7,
+    "visual_clusters_detected": 2,
+    "polymorphic_domains_covered": 6,
+    "stealth_domains_matched": 1,
+    "mean_same_template_cosine": 0.9969,
+    "min_same_template_cosine": 0.9941,
+    "mean_judol_vs_benign_cosine": 0.5082,
+    "max_judol_vs_benign_cosine": 0.6119
+  },
+  "domains": [
+    "benua14gacor.pages.dev",
+    "sarang77slot-promo.pages.dev",
+    "maxwin88-alternatif.pages.dev",
+    "walk-the-talk.pages.dev",
+    "simpatitogel-live.pages.dev",
+    "raja4dtogel-resmi.pages.dev",
+    "astro-docs-guide.pages.dev",
+    "green-ledger-app.pages.dev"
+  ],
+  "items": [
+    {
+      "domain": "benua14gacor.pages.dev",
+      "html_sha256": "1341a23e9aa6ae8b35b2d82ae24f87bc84f2f5f94ee8b3a7fc4e0d1592b7e669",
+      "template_group": "slot_purple_gold",
+      "is_stealth_domain": false,
+      "is_suspicious_content": true,
+      "lexical_risk_score": 0.997692,
+      "stealth_score": 1.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/benua14gacor.pages.dev.png",
+      "inference_ms": 77.4881
+    },
+    {
+      "domain": "sarang77slot-promo.pages.dev",
+      "html_sha256": "44aa80728a3ce0604b0577ada861d9ea3daef6579ec398a1330323c3b81b3bb2",
+      "template_group": "slot_purple_gold",
+      "is_stealth_domain": false,
+      "is_suspicious_content": true,
+      "lexical_risk_score": 0.998026,
+      "stealth_score": 1.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/sarang77slot-promo.pages.dev.png",
+      "inference_ms": 5.5234
+    },
+    {
+      "domain": "maxwin88-alternatif.pages.dev",
+      "html_sha256": "2a788032d728580f22d7d079ab6eb985296f3dc9c5a5428e610c7a4c36c35a94",
+      "template_group": "slot_purple_gold",
+      "is_stealth_domain": false,
+      "is_suspicious_content": true,
+      "lexical_risk_score": 0.998292,
+      "stealth_score": 1.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/maxwin88-alternatif.pages.dev.png",
+      "inference_ms": 4.6302
+    },
+    {
+      "domain": "walk-the-talk.pages.dev",
+      "html_sha256": "04b49c9ee417a9ff6ec55dc58950f056bf995a5341b5cbc40918a33417f6add4",
+      "template_group": "slot_purple_gold",
+      "is_stealth_domain": true,
+      "is_suspicious_content": true,
+      "lexical_risk_score": 0.002903,
+      "stealth_score": 1.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/walk-the-talk.pages.dev.png",
+      "inference_ms": 4.7143
+    },
+    {
+      "domain": "simpatitogel-live.pages.dev",
+      "html_sha256": "5d88233b5124ce4e8fa48aee8d417e41a40b5440687af68e93e9215fb1472b15",
+      "template_group": "togel_crimson_grid",
+      "is_stealth_domain": false,
+      "is_suspicious_content": true,
+      "lexical_risk_score": 0.99724,
+      "stealth_score": 1.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/simpatitogel-live.pages.dev.png",
+      "inference_ms": 4.8242
+    },
+    {
+      "domain": "raja4dtogel-resmi.pages.dev",
+      "html_sha256": "69b3965fe1082da20210cd765c7ebfcc12f4b7e6f5b5894683744d0f265160a6",
+      "template_group": "togel_crimson_grid",
+      "is_stealth_domain": false,
+      "is_suspicious_content": true,
+      "lexical_risk_score": 0.999313,
+      "stealth_score": 1.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/raja4dtogel-resmi.pages.dev.png",
+      "inference_ms": 4.1074
+    },
+    {
+      "domain": "astro-docs-guide.pages.dev",
+      "html_sha256": "a5dd946de895e9c123e4ba965ce817ae1943ca6aa8ecabc6b4c69d47e5a0d376",
+      "template_group": "benign_white_docs",
+      "is_stealth_domain": false,
+      "is_suspicious_content": false,
+      "lexical_risk_score": 0.005302,
+      "stealth_score": 0.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/astro-docs-guide.pages.dev.png",
+      "inference_ms": 3.9995
+    },
+    {
+      "domain": "green-ledger-app.pages.dev",
+      "html_sha256": "8396497d03bc4046418a20f95a930a08b7c2396c46933fff35d63cda902b0d79",
+      "template_group": "benign_mint_saas",
+      "is_stealth_domain": false,
+      "is_suspicious_content": false,
+      "lexical_risk_score": 0.148816,
+      "stealth_score": 0.0,
+      "screenshot_path": "data/processed/radar_sandbox/screenshots/green-ledger-app.pages.dev.png",
+      "inference_ms": 3.9595
+    }
+  ],
+  "similarity_matrix": [
+    [
+      1.0,
+      0.998319,
+      0.995743,
+      0.998122,
+      0.615032,
+      0.622906,
+      0.479787,
+      0.603251
+    ],
+    [
+      0.998319,
+      1.0,
+      0.998013,
+      0.99763,
+      0.614064,
+      0.620887,
+      0.482296,
+      0.604794
+    ],
+    [
+      0.995743,
+      0.998013,
+      1.0,
+      0.996117,
+      0.631781,
+      0.637912,
+      0.488636,
+      0.611922
+    ],
+    [
+      0.998122,
+      0.99763,
+      0.996117,
+      1.0,
+      0.624036,
+      0.632111,
+      0.485789,
+      0.609708
+    ],
+    [
+      0.615032,
+      0.614064,
+      0.631781,
+      0.624036,
+      1.0,
+      0.994093,
+      0.453187,
+      0.403416
+    ],
+    [
+      0.622906,
+      0.620887,
+      0.637912,
+      0.632111,
+      0.994093,
+      1.0,
+      0.463106,
+      0.412296
+    ],
+    [
+      0.479787,
+      0.482296,
+      0.488636,
+      0.485789,
+      0.453187,
+      0.463106,
+      1.0,
+      0.586051
+    ],
+    [
+      0.603251,
+      0.604794,
+      0.611922,
+      0.609708,
+      0.403416,
+      0.412296,
+      0.586051,
+      1.0
+    ]
+  ],
+  "polymorphic_pairs": [
+    {
+      "domain_a": "benua14gacor.pages.dev",
+      "domain_b": "sarang77slot-promo.pages.dev",
+      "cosine_similarity": 0.998319,
+      "html_sha256_a": "1341a23e9aa6ae8b35b2d82ae24f87bc84f2f5f94ee8b3a7fc4e0d1592b7e669",
+      "html_sha256_b": "44aa80728a3ce0604b0577ada861d9ea3daef6579ec398a1330323c3b81b3bb2",
+      "different_html_hash": true,
+      "involves_stealth": false,
+      "template_group_a": "slot_purple_gold",
+      "template_group_b": "slot_purple_gold"
+    },
+    {
+      "domain_a": "benua14gacor.pages.dev",
+      "domain_b": "walk-the-talk.pages.dev",
+      "cosine_similarity": 0.998122,
+      "html_sha256_a": "1341a23e9aa6ae8b35b2d82ae24f87bc84f2f5f94ee8b3a7fc4e0d1592b7e669",
+      "html_sha256_b": "04b49c9ee417a9ff6ec55dc58950f056bf995a5341b5cbc40918a33417f6add4",
+      "different_html_hash": true,
+      "involves_stealth": true,
+      "template_group_a": "slot_purple_gold",
+      "template_group_b": "slot_purple_gold"
+    },
+    {
+      "domain_a": "sarang77slot-promo.pages.dev",
+      "domain_b": "maxwin88-alternatif.pages.dev",
+      "cosine_similarity": 0.998013,
+      "html_sha256_a": "44aa80728a3ce0604b0577ada861d9ea3daef6579ec398a1330323c3b81b3bb2",
+      "html_sha256_b": "2a788032d728580f22d7d079ab6eb985296f3dc9c5a5428e610c7a4c36c35a94",
+      "different_html_hash": true,
+      "involves_stealth": false,
+      "template_group_a": "slot_purple_gold",
+      "template_group_b": "slot_purple_gold"
+    },
+    {
+      "domain_a": "sarang77slot-promo.pages.dev",
+      "domain_b": "walk-the-talk.pages.dev",
+      "cosine_similarity": 0.99763,
+      "html_sha256_a": "44aa80728a3ce0604b0577ada861d9ea3daef6579ec398a1330323c3b81b3bb2",
+      "html_sha256_b": "04b49c9ee417a9ff6ec55dc58950f056bf995a5341b5cbc40918a33417f6add4",
+      "different_html_hash": true,
+      "involves_stealth": true,
+      "template_group_a": "slot_purple_gold",
+      "template_group_b": "slot_purple_gold"
+    },
+    {
+      "domain_a": "maxwin88-alternatif.pages.dev",
+      "domain_b": "walk-the-talk.pages.dev",
+      "cosine_similarity": 0.996117,
+      "html_sha256_a": "2a788032d728580f22d7d079ab6eb985296f3dc9c5a5428e610c7a4c36c35a94",
+      "html_sha256_b": "04b49c9ee417a9ff6ec55dc58950f056bf995a5341b5cbc40918a33417f6add4",
+      "different_html_hash": true,
+      "involves_stealth": true,
+      "template_group_a": "slot_purple_gold",
+      "template_group_b": "slot_purple_gold"
+    },
+    {
+      "domain_a": "benua14gacor.pages.dev",
+      "domain_b": "maxwin88-alternatif.pages.dev",
+      "cosine_similarity": 0.995743,
+      "html_sha256_a": "1341a23e9aa6ae8b35b2d82ae24f87bc84f2f5f94ee8b3a7fc4e0d1592b7e669",
+      "html_sha256_b": "2a788032d728580f22d7d079ab6eb985296f3dc9c5a5428e610c7a4c36c35a94",
+      "different_html_hash": true,
+      "involves_stealth": false,
+      "template_group_a": "slot_purple_gold",
+      "template_group_b": "slot_purple_gold"
+    },
+    {
+      "domain_a": "simpatitogel-live.pages.dev",
+      "domain_b": "raja4dtogel-resmi.pages.dev",
+      "cosine_similarity": 0.994093,
+      "html_sha256_a": "5d88233b5124ce4e8fa48aee8d417e41a40b5440687af68e93e9215fb1472b15",
+      "html_sha256_b": "69b3965fe1082da20210cd765c7ebfcc12f4b7e6f5b5894683744d0f265160a6",
+      "different_html_hash": true,
+      "involves_stealth": false,
+      "template_group_a": "togel_crimson_grid",
+      "template_group_b": "togel_crimson_grid"
+    }
+  ],
+  "visual_clusters": [
+    {
+      "cluster_id": "VIS-CLU-0001",
+      "member_count": 4,
+      "members": [
+        "benua14gacor.pages.dev",
+        "sarang77slot-promo.pages.dev",
+        "maxwin88-alternatif.pages.dev",
+        "walk-the-talk.pages.dev"
+      ],
+      "unique_html_hashes": 4,
+      "is_polymorphic_cluster": true,
+      "stealth_members": [
+        "walk-the-talk.pages.dev"
+      ],
+      "mean_cosine_similarity": 0.9973,
+      "min_cosine_similarity": 0.9957,
+      "max_cosine_similarity": 0.9983
+    },
+    {
+      "cluster_id": "VIS-CLU-0002",
+      "member_count": 2,
+      "members": [
+        "simpatitogel-live.pages.dev",
+        "raja4dtogel-resmi.pages.dev"
+      ],
+      "unique_html_hashes": 2,
+      "is_polymorphic_cluster": true,
+      "stealth_members": [],
+      "mean_cosine_similarity": 0.9941,
+      "min_cosine_similarity": 0.9941,
+      "max_cosine_similarity": 0.9941
+    }
+  ],
+  "benchmark": {
+    "backbone": "mobilenet_v3_small",
+    "image_size": 224,
+    "warmup_runs": 10,
+    "measured_runs": 40,
+    "results": [
+      {
+        "backend": "pytorch_cpu",
+        "mean_latency_ms": 19.0128,
+        "p95_latency_ms": 24.6272,
+        "throughput_img_s": 52.6,
+        "artifact_size_kb": 3909.12,
+        "speedup_vs_pytorch": 1.0
+      },
+      {
+        "backend": "openvino_fp32",
+        "mean_latency_ms": 4.0596,
+        "p95_latency_ms": 6.8019,
+        "throughput_img_s": 246.2,
+        "artifact_size_kb": 4045.07,
+        "speedup_vs_pytorch": 4.68
+      },
+      {
+        "backend": "openvino_fp16",
+        "mean_latency_ms": 3.7373,
+        "p95_latency_ms": 4.3978,
+        "throughput_img_s": 267.5,
+        "artifact_size_kb": 2173.33,
+        "speedup_vs_pytorch": 5.09
+      },
+      {
+        "backend": "openvino_int8",
+        "mean_latency_ms": 3.2229,
+        "p95_latency_ms": 4.1483,
+        "throughput_img_s": 310.1,
+        "artifact_size_kb": 1624.41,
+        "speedup_vs_pytorch": 5.9
+      },
+      {
+        "backend": "numpy_fallback",
+        "mean_latency_ms": 14.1174,
+        "p95_latency_ms": 15.0837,
+        "throughput_img_s": 70.8,
+        "artifact_size_kb": 0.0,
+        "speedup_vs_pytorch": 1.35
+      }
+    ]
+  }
+}

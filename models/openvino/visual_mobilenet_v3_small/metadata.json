@@ -1,0 +1,43 @@
+{
+  "generated_at_utc": "2026-12-18T04:16:36+00:00",
+  "backbone": "mobilenet_v3_small",
+  "architecture": "MobileNetV3SmallEmbedder",
+  "weights_source": "IMAGENET1K_V1",
+  "param_count": 1000736,
+  "image_size": 224,
+  "embedding_dim": 128,
+  "seed": 42,
+  "device": "CPU",
+  "int8_status": "exported",
+  "artifacts": {
+    "onnx": {
+      "path": "models/onnx/visual_embedder_mobilenet_v3_small.onnx",
+      "size_kb": 4186.03
+    },
+    "fp32": {
+      "xml_path": "models/openvino/visual_mobilenet_v3_small/fp32/visual_embedder.xml",
+      "bin_path": "models/openvino/visual_mobilenet_v3_small/fp32/visual_embedder.bin",
+      "total_size_kb": 4045.07,
+      "max_abs_diff": 2e-06,
+      "mean_abs_diff": 0.0,
+      "min_cosine_parity": 1.0
+    },
+    "fp16": {
+      "xml_path": "models/openvino/visual_mobilenet_v3_small/fp16/visual_embedder.xml",
+      "bin_path": "models/openvino/visual_mobilenet_v3_small/fp16/visual_embedder.bin",
+      "total_size_kb": 2173.33,
+      "max_abs_diff": 0.004289,
+      "mean_abs_diff": 0.000911,
+      "min_cosine_parity": 0.999819
+    },
+    "int8": {
+      "xml_path": "models/openvino/visual_mobilenet_v3_small/int8/visual_embedder.xml",
+      "bin_path": "models/openvino/visual_mobilenet_v3_small/int8/visual_embedder.bin",
+      "total_size_kb": 1624.41,
+      "max_abs_diff": 0.108026,
+      "mean_abs_diff": 0.01788,
+      "min_cosine_parity": 0.943652,
+      "calibration_samples": 24
+    }
+  }
+}

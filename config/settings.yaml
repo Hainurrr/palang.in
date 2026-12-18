@@ -41,6 +41,8 @@ paths:
   sandbox_screenshots_dir: "data/processed/radar_sandbox/screenshots"
   visual_embedding_dir: "models/openvino/visual"
   visual_similarity_json: "data/processed/radar_sandbox/visual_similarity_summary.json"
+  visual_mobilenet_dir: "models/openvino/visual_mobilenet_v3_small"
+  visual_mobilenet_similarity_json: "data/processed/radar_sandbox/visual_similarity_mobilenet_summary.json"
 
 data_prep:
   seed: 42
@@ -278,6 +280,12 @@ radar_sandbox:
   visual_embedding_dim: 128
   visual_similarity_threshold: 0.85
   visual_default_precision: "fp16"
+  visual_backbone: "mobilenet_v3_small"
+  visual_mobilenet_image_size: 224
+  visual_mobilenet_embedding_dim: 128
+  visual_mobilenet_default_precision: "fp16"
+  visual_mobilenet_enable_int8: true
+  visual_mobilenet_int8_calibration_samples: 24
 
 curated_feedback:
   auto_retrain: false
